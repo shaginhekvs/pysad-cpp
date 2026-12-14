@@ -64,10 +64,10 @@ pip install --no-build-isolation .
 
 ```python
 import numpy as np
-import pysad_cpp as cpp
+import pysad_cpp as pysad  # Drop-in replacement for PySAD!
 
 # 1. Direct drop-in usage (inherits pysad.core.BaseModel)
-model = cpp.LODA(num_bins=10, num_random_cuts=100, window_size=256, random_state=42)
+model = pysad.LODA(num_bins=10, num_random_cuts=100, window_size=256, random_state=42)
 X = np.random.randn(10_000, 16)
 
 # Single-point prequential streaming
@@ -78,7 +78,7 @@ for x in X[:100]:
 scores = model.fit_score(X)
 
 # 2. Zero-code-change monkey-patch for existing PySAD scripts
-with cpp.patch_pysad():
+with pysad.patch_pysad():
     from pysad.models import LODA
     fast_loda = LODA(random_state=42)
 ```
