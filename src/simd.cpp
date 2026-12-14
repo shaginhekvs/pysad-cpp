@@ -849,10 +849,9 @@ void batch_cdist_count_le_f64(
         return;
     }
 
+#if SAD_HAS_ACCELERATE
     const SimdMode cfg = configured_simd_mode();
     const SimdMode mode = (cfg == SimdMode::Auto) ? detect_cpu_simd_mode() : cfg;
-
-#if SAD_HAS_ACCELERATE
     if (mode == SimdMode::Accelerate) {
         std::size_t total_work = 0;
         const bool work_ok = checked_mul3(B, W, D, total_work);
