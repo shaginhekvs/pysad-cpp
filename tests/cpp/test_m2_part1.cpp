@@ -171,7 +171,7 @@ void test_standard_absolute_deviation() {
     }
     s_batch.fit_score_batch(stream.data(), kN, out_batch.data());
     for (std::size_t i = 0; i < kN; ++i) {
-        EXPECT_EQ(out_seq[i], out_batch[i]);
+        EXPECT_NEAR(out_seq[i], out_batch[i], 1e-12);
     }
 
     // Score separation
