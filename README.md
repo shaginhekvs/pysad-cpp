@@ -2,9 +2,11 @@
 
 **Hardware-aware standalone C++20/23 streaming anomaly detection engine (`libsad_kernels`) with transparent drop-in `PySAD` Python bindings.**
 
-[![C++20](https://img.shields.io/badge/C%2B%2B-20%2F23-blue.svg)](#standalone-c-cmake-usage)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#python-drop-in-usage)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/pysad-cpp.svg)](https://pypi.org/project/pysad-cpp/)
+[![CI](https://github.com/shaginhekvs/pysad-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/shaginhekvs/pysad-cpp/actions/workflows/ci.yml)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20%2F23-blue.svg)](https://github.com/shaginhekvs/pysad-cpp#standalone-c-cmake-usage)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://github.com/shaginhekvs/pysad-cpp#python-drop-in-usage)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/shaginhekvs/pysad-cpp/blob/main/LICENSE)
 
 PySAD-C++ ports **18 core streaming anomaly detection components** (15 detectors + 3 transforms/calibrators) from [PySAD](https://github.com/selimfirat/pysad) into a zero-Python-dependency C++20/23 library with:
 - **Cache-resident SoA data structures** (flat Eytzinger trees, generational-handle slab pools, aligned ring matrices, split complex RFF, fixed-stack 10×10 banded LDL IRLS).
@@ -92,10 +94,10 @@ find_package(sad_kernels CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE sad::sad_kernels)
 ```
 
-See [examples/cpp_consumer/main.cpp](examples/cpp_consumer/main.cpp) for a complete standalone C++ example.
+See [examples/cpp_consumer/main.cpp](https://github.com/shaginhekvs/pysad-cpp/blob/main/examples/cpp_consumer/main.cpp) for a complete standalone C++ example.
 
 ## Research Paper & Kaggle Notebook
 
-- **Research Paper (PDF & HTML):** [output/pdf/pysad-cpp-streaming-anomaly-detection-2026-12-14.pdf](output/pdf/pysad-cpp-streaming-anomaly-detection-2026-12-14.pdf) | [paper/index.html](paper/index.html)
-- **Kaggle Benchmark Notebook:** [notebooks/pysad_cpp_kaggle_creditcard_benchmark.ipynb](notebooks/pysad_cpp_kaggle_creditcard_benchmark.ipynb)
-- **Architecture & Verification Logs:** [ARCHITECTURE.md](ARCHITECTURE.md) | [AGENT_LOG.md](AGENT_LOG.md)
+- **Research Paper (PDF & HTML):** [PDF (8 pages)](https://github.com/shaginhekvs/pysad-cpp/blob/main/output/pdf/pysad-cpp-streaming-anomaly-detection-2026-12-14.pdf) | [HTML](https://github.com/shaginhekvs/pysad-cpp/blob/main/paper/index.html)
+- **Live Kaggle Benchmark Notebook:** [Kaggle Credit Card Fraud Benchmark](https://www.kaggle.com/code/shaginhekvs/pysad-c-streaming-credit-card-fraud-benchmark) | [Source .ipynb](https://github.com/shaginhekvs/pysad-cpp/blob/main/notebooks/pysad_cpp_kaggle_creditcard_benchmark.ipynb)
+- **Architecture & Verification Logs:** [ARCHITECTURE.md](https://github.com/shaginhekvs/pysad-cpp/blob/main/ARCHITECTURE.md) | [AGENT_LOG.md](https://github.com/shaginhekvs/pysad-cpp/blob/main/AGENT_LOG.md)

@@ -7,7 +7,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "pysad-cpp"
-version = "0.3.0"
+version = "0.3.1"
 description = "Hardware-aware C++20/23 streaming anomaly detection core with transparent PySAD Python bindings"
 readme = "README.md"
 license = { text = "MIT" }
