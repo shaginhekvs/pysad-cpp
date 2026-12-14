@@ -1,0 +1,31 @@
+# Virtual environments & caches
+.venv/
+.data_cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Build & packaging outputs
+build/
+build-*/
+dist/
+wheelhouse/
+*.so
+*.dylib
+*.dll
+*.a
+*.o
+*.profraw
+*.profdata
+
+# Paper scratch / build logs
+paper/page_previews/
+paper/*.log
+paper/*.blg
+paper/*.aux
+paper/*.bbl
+paper/*.out
+
+# OS
+.DS_Store

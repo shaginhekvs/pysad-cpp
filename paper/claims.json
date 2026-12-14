@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "manuscript": "paper/main.tex",
+  "data_source": "paper/data/verified_results.json",
+  "claims": [
+    {
+      "id": "C1",
+      "claim": "PySAD-C++ accelerates all 18 ported streaming components by 3.6x to 172.0x over pure-Python pysad==0.9.0.",
+      "status": "verified",
+      "evidence": "benchmarks/results_sandbox.json, benchmarks/results_m3.json, AGENT_LOG.md Entries 006, 009, 011"
+    },
+    {
+      "id": "C2",
+      "claim": "PySAD-C++ beats upstream Rust pysad-kernels==0.1.0 on 4/4 covered models by 3.36x to 32.62x.",
+      "status": "verified",
+      "evidence": "LODA 32.62x, StreamKM++ 29.90x, RRCF 22.03x, HalfSpaceTrees 3.36x; AGENT_LOG.md Entries 006, 009"
+    },
+    {
+      "id": "C3",
+      "claim": "On Apple M1 Pro, CPU-attached Accelerate AMX (float64) outperforms live Metal float32 GPU shaders by 5.16x to 6.15x up to B=4096, while ARM64 NEON beats AMX at B=1 on cdist_count_le.",
+      "status": "verified",
+      "evidence": "Live unsandboxed build-release/bench_native --slice5 on Apple M1 Pro (unified=yes, 12124 MiB); AGENT_LOG.md Entry 006"
+    },
+    {
+      "id": "C4",
+      "claim": "GIL-free multi-stream execution reaches 6.14M pts/s native (8T) and 5.13M pts/s from Python (393.3x vs Python ThreadPoolExecutor(8) on LODA; 410.0x on HST) with flat RSS.",
+      "status": "verified",
+      "evidence": "build-release/bench_native --slice4 + benchmarks/run_benchmarks.py; AGENT_LOG.md Entry 006"
+    },
+    {
+      "id": "C5",
+      "claim": "Three-tier correctness proofs (ULP deterministic parity, ReplayRng structural verification, multi-seed AUROC bootstrap CIs), 8/8 CTest (ASan/UBSan/TSan clean), 105/105 pytest, zero Python linkage in standalone consumer, and 91.61% M1-with-Metal / 86.50% M3-sandbox LLVM line coverage.",
+      "status": "verified",
+      "evidence": "CTest, pytest, scripts/run_coverage.sh, llvm-cov combined_with_metal.profdata, otool -L build-consumer/consumer"
+    }
+  ]
+}

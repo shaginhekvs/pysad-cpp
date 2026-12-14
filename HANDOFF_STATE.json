@@ -1,0 +1,103 @@
+{
+  "project": "pysad-cpp",
+  "version": "0.3.0",
+  "schema_version": 1,
+  "updated_at": "2026-12-14T19:42:00+01:00",
+  "current_milestone": "M5",
+  "status": "all_milestones_M0_to_M5_complete_verified",
+  "hardware": {
+    "arch": "arm64",
+    "cpu": "Apple M1 Pro",
+    "p_cores": 6,
+    "e_cores": 2,
+    "ram_bytes": 17179869184,
+    "os": "macOS 26.7.3 (25G342)",
+    "compiler": "Apple clang 21.0.0",
+    "compiler_path": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++",
+    "llvm_cov_path": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/llvm-cov",
+    "llvm_profdata_path": "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/llvm-profdata",
+    "sdk_path": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "metal_available_host": true,
+    "metal_device": "Apple M1 Pro (unified=yes, max_working_set_MB=12124)"
+  },
+  "multi_agent_routing": {
+    "flagship_roles": ["cpp-core-engineer", "adversarial-bench-verifier"],
+    "flagship_model": "inherit",
+    "hydrogen_fast_roles": ["bulk-code-reader", "test-coverage-writer"],
+    "hydrogen_fast_model": "flash"
+  },
+  "milestones": {
+    "M0": {"name": "Verification, Allocator, SIMD/Metal & CI Foundation", "status": "done"},
+    "M1": {
+      "name": "Flagship Models, Transparent nanobind Interop, Proofs & 5-Slice Benchmarks",
+      "status": "done",
+      "ported_models": ["LODA", "HalfSpaceTrees", "RobustRandomCutForest", "ExactStorm", "PEWMA", "MedianAbsoluteDeviation"]
+    },
+    "M2": {
+      "name": "StreamKM++, Classic Detectors, Transforms & Wheel Packaging",
+      "status": "done",
+      "ported_models": ["StreamKMPlusPlus", "KNNCAD", "StandardAbsoluteDeviation", "xStream", "RSHash", "OnlineIsolationForest"],
+      "ported_transforms": ["ConformalProbabilityCalibrator", "DrainLogParser"],
+      "packaging": ["pyproject.toml", ".github/workflows/ci.yml"]
+    },
+    "M3": {
+      "name": "FFT/Subsequence/Kernel Detectors (DAMP, SAND, EXPoSE, OneShotSTL) & Standalone CMake Export",
+      "status": "done",
+      "ported_models": ["DAMP", "SAND", "EXPoSE"],
+      "ported_transforms": ["OneShotSTL"],
+      "cmake_export": ["cmake/sad_kernelsConfig.cmake.in", "examples/cpp_consumer/"]
+    },
+    "M4": {
+      "name": "Full 18-Component Verification, Sanitizers, Coverage & 5-Slice Benchmarks",
+      "status": "done",
+      "cpp_tests": "8/8 CTest PASS (1.01s; Release, ASan+UBSan 0 errors, TSan 0 races)",
+      "python_tests": "105/105 pytest PASS"
+    },
+    "M5": {
+      "name": "Camera-Ready Research Manuscript (LaTeX/BibTeX, 8-Page Visually Verified PDF, Offline HTML & Provenance)",
+      "status": "done",
+      "artifacts": {
+        "latex": "paper/main.tex",
+        "bibtex": "paper/references.bib",
+        "pdf": "paper/main.pdf",
+        "published_pdf": "output/pdf/pysad-cpp-streaming-anomaly-detection-2026-12-14.pdf",
+        "html": "paper/index.html",
+        "claims": "paper/claims.json",
+        "manifest": "paper/manifest.json",
+        "pdf_build": "paper/pdf-build.json",
+        "parity_audit": "paper/audit_parity.json",
+        "pages": 8,
+        "overfull_hbox": 0,
+        "undefined_refs": 0,
+        "visual_qa_status": "passed_all_8_pages"
+      }
+    }
+  },
+  "metrics": {
+    "total_cpp_components": 18,
+    "rust_kernel_models_beaten": "4/4 (LODA 32.62x, StreamKM++ 29.90x, RRCF 22.03x, HST 3.36x)",
+    "speedup_range_vs_python": "3.6x-172.0x (OneShotSTL 172.0x, LODA 45.04x, PEWMA 39.72x)",
+    "multistream_8t_python_vs_tpe": "LODA 5.13M pts/s (393.3x), HST 1.36M pts/s (410.0x)",
+    "multistream_8t_native_loda": "6.14M pts/s (4.83x vs 1T, RSS 35.47->35.95 MiB)",
+    "cpp_tests": "8/8 CTest PASS (1.01s)",
+    "python_tests": "105/105 pytest PASS",
+    "sanitizers_passed": ["ASan", "UBSan", "TSan"],
+    "standalone_cpp_consumer": "PASS (0 Python linkage via otool -L)",
+    "coverage_m1_live_metal": {
+      "line_pct": 91.61,
+      "region_pct": 93.73,
+      "function_pct": 98.56,
+      "branch_pct": 83.69,
+      "non_metal_line_pct": 92.95,
+      "non_metal_branch_pct": 86.27
+    },
+    "coverage_all18_m3_sandbox": {
+      "total_lines": 14706,
+      "region_pct": 88.98,
+      "function_pct": 90.00,
+      "line_pct": 86.50,
+      "branch_pct": 80.26
+    }
+  },
+  "next_agent_pickup": "All planned milestones M0-M5 are 100% complete and verified. Optional future waves (M6+): bare-metal x86_64 AVX-512 & Linux ARM64 SVE CI benchmarks, cibuildwheel cp313t/cp314t wheel releases, and M2/M3 defensive-branch coverage push >=85%."
+}

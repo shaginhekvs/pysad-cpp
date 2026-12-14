@@ -1,0 +1,419 @@
+{
+  "timestamp_utc": "2026-12-14T13:58:48Z",
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu_brand": "Apple M1 Pro",
+    "logical_cpus": 8,
+    "perf_cores": "6",
+    "eff_cores": "2",
+    "python_version": "3.12.14",
+    "numpy_version": "2.5.5",
+    "pysad_version": "0.9.0",
+    "pysad_kernels_version": "0.1.0",
+    "pysad_cpp_version": "0.1.0",
+    "active_simd_mode": "SimdMode.Accelerate",
+    "metal_available": false,
+    "metal_device": ""
+  },
+  "slices_2_and_3": [
+    {
+      "model": "LODA(d=16, cuts=100)",
+      "warmup_n": 512,
+      "measure_n": 5000,
+      "has_rust_kernel": true,
+      "pure_python_partial": {
+        "n_pts": 5000,
+        "p50_us": 28.375,
+        "p95_us": 50.792,
+        "p99_us": 175.74809000000178,
+        "mean_us": 34.96653340989724,
+        "throughput_pts_s": 28598.774384564847,
+        "elapsed_ms": 174.8326670494862
+      },
+      "pure_python_batch": {
+        "n_pts": 5000,
+        "mean_us": 33.330608397955075,
+        "throughput_pts_s": 30002.45264233919,
+        "elapsed_ms": 166.65304198977537,
+        "repeats": 2
+      },
+      "rust_kernels_partial": {
+        "n_pts": 5000,
+        "p50_us": 19.458,
+        "p95_us": 39.29410000000001,
+        "p99_us": 178.5511600000002,
+        "mean_us": 25.56799160083756,
+        "throughput_pts_s": 39111.402084755144,
+        "elapsed_ms": 127.83995800418779
+      },
+      "rust_kernels_batch": {
+        "n_pts": 5000,
+        "mean_us": 24.138800101354718,
+        "throughput_pts_s": 41427.079879744226,
+        "elapsed_ms": 120.69400050677359,
+        "repeats": 2
+      },
+      "cpp_slice2_partial": {
+        "n_pts": 5000,
+        "p50_us": 2.416,
+        "p95_us": 2.667,
+        "p99_us": 3.958420000000009,
+        "mean_us": 2.4427250027656555,
+        "throughput_pts_s": 409378.86944613047,
+        "elapsed_ms": 12.213625013828278
+      },
+      "cpp_slice3_batch": {
+        "n_pts": 5000,
+        "mean_us": 0.7400166010484099,
+        "throughput_pts_s": 1351321.0360190049,
+        "elapsed_ms": 3.7000830052420497,
+        "repeats": 3
+      },
+      "speedups": {
+        "cpp_s2_vs_py_partial": 14.31455991579408,
+        "cpp_s3_vs_py_partial": 47.25101215345548,
+        "cpp_s3_vs_py_batch": 45.04035227146839,
+        "cpp_s2_vs_rust_partial": 10.466995495559038,
+        "cpp_s3_vs_rust_batch": 32.61926836121832,
+        "cpp_s3_vs_cpp_s2_ffi_amort": 3.300905681446812
+      }
+    },
+    {
+      "model": "HalfSpaceTrees(d=16, T=25, D=15)",
+      "warmup_n": 500,
+      "measure_n": 2000,
+      "has_rust_kernel": true,
+      "pure_python_partial": {
+        "n_pts": 2000,
+        "p50_us": 51.917,
+        "p95_us": 59.8792,
+        "p99_us": 104.75084,
+        "mean_us": 53.30397898796946,
+        "throughput_pts_s": 18760.325570173605,
+        "elapsed_ms": 106.60795797593892
+      },
+      "pure_python_batch": {
+        "n_pts": 2000,
+        "mean_us": 52.654469007393345,
+        "throughput_pts_s": 18991.740280575,
+        "elapsed_ms": 105.30893801478669,
+        "repeats": 2
+      },
+      "rust_kernels_partial": {
+        "n_pts": 2000,
+        "p50_us": 9.917,
+        "p95_us": 13.169049999999999,
+        "p99_us": 17.62709,
+        "mean_us": 9.95572900865227,
+        "throughput_pts_s": 100444.67854949905,
+        "elapsed_ms": 19.91145801730454
+      },
+      "rust_kernels_batch": {
+        "n_pts": 2000,
+        "mean_us": 9.07919775636401,
+        "throughput_pts_s": 110141.88993725309,
+        "elapsed_ms": 18.15839551272802,
+        "repeats": 2
+      },
+      "cpp_slice2_partial": {
+        "n_pts": 2000,
+        "p50_us": 4.208,
+        "p95_us": 6.169049999999998,
+        "p99_us": 16.09133999999999,
+        "mean_us": 4.924249980831519,
+        "throughput_pts_s": 203076.61144187851,
+        "elapsed_ms": 9.848499961663038
+      },
+      "cpp_slice3_batch": {
+        "n_pts": 2000,
+        "mean_us": 2.7042499859817326,
+        "throughput_pts_s": 369788.2981173306,
+        "elapsed_ms": 5.408499971963465,
+        "repeats": 3
+      },
+      "speedups": {
+        "cpp_s2_vs_py_partial": 10.82479142924593,
+        "cpp_s3_vs_py_partial": 19.711187672843177,
+        "cpp_s3_vs_py_batch": 19.471006482515712,
+        "cpp_s2_vs_rust_partial": 2.021775711510715,
+        "cpp_s3_vs_rust_batch": 3.3573810865965337,
+        "cpp_s3_vs_cpp_s2_ffi_amort": 1.820930019915985
+      }
+    },
+    {
+      "model": "RRCF(d=8, trees=50, size=128)",
+      "warmup_n": 200,
+      "measure_n": 2000,
+      "has_rust_kernel": true,
+      "pure_python_partial": {
+        "n_pts": 2000,
+        "p50_us": 1402.979,
+        "p95_us": 1844.4441,
+        "p99_us": 2016.41916,
+        "mean_us": 1411.8994165037293,
+        "throughput_pts_s": 708.2657505987847,
+        "elapsed_ms": 2823.7988330074586
+      },
+      "pure_python_batch": {
+        "n_pts": 2000,
+        "mean_us": 1409.087146021193,
+        "throughput_pts_s": 709.6793146000069,
+        "elapsed_ms": 2818.174292042386,
+        "repeats": 1
+      },
+      "rust_kernels_partial": {
+        "n_pts": 2000,
+        "p50_us": 1168.0205,
+        "p95_us": 1520.1773999999998,
+        "p99_us": 1691.88875,
+        "mean_us": 1176.486707990989,
+        "throughput_pts_s": 849.9883536360865,
+        "elapsed_ms": 2352.973415981978
+      },
+      "rust_kernels_batch": {
+        "n_pts": 2000,
+        "mean_us": 1168.9432080020197,
+        "throughput_pts_s": 855.4735535092584,
+        "elapsed_ms": 2337.8864160040393,
+        "repeats": 1
+      },
+      "cpp_slice2_partial": {
+        "n_pts": 2000,
+        "p50_us": 51.542,
+        "p95_us": 78.33924999999999,
+        "p99_us": 108.23690999999998,
+        "mean_us": 56.71372899087146,
+        "throughput_pts_s": 17632.41489835659,
+        "elapsed_ms": 113.42745798174292
+      },
+      "cpp_slice3_batch": {
+        "n_pts": 2000,
+        "mean_us": 53.06858351104893,
+        "throughput_pts_s": 18843.540449723878,
+        "elapsed_ms": 106.13716702209786,
+        "repeats": 3
+      },
+      "speedups": {
+        "cpp_s2_vs_py_partial": 24.895196306541333,
+        "cpp_s3_vs_py_partial": 26.605183765829562,
+        "cpp_s3_vs_py_batch": 26.55219063323632,
+        "cpp_s2_vs_rust_partial": 20.744301757698814,
+        "cpp_s3_vs_rust_batch": 22.02702862341605,
+        "cpp_s3_vs_cpp_s2_ffi_amort": 1.0686874462941642
+      }
+    },
+    {
+      "model": "ExactStorm(d=16, window=1000)",
+      "warmup_n": 1200,
+      "measure_n": 2000,
+      "has_rust_kernel": false,
+      "pure_python_partial": {
+        "n_pts": 2000,
+        "p50_us": 22.667,
+        "p95_us": 25.5,
+        "p99_us": 35.58758999999999,
+        "mean_us": 23.181041498901322,
+        "throughput_pts_s": 43138.700219634025,
+        "elapsed_ms": 46.362082997802645
+      },
+      "pure_python_batch": {
+        "n_pts": 2000,
+        "mean_us": 22.158552004839294,
+        "throughput_pts_s": 45129.302662990165,
+        "elapsed_ms": 44.31710400967859,
+        "repeats": 2
+      },
+      "rust_kernels_partial": null,
+      "rust_kernels_batch": null,
+      "cpp_slice2_partial": {
+        "n_pts": 2000,
+        "p50_us": 6.125,
+        "p95_us": 8.792,
+        "p99_us": 10.91741,
+        "mean_us": 6.372875010129064,
+        "throughput_pts_s": 156915.04986534294,
+        "elapsed_ms": 12.745750020258129
+      },
+      "cpp_slice3_batch": {
+        "n_pts": 2000,
+        "mean_us": 4.427667008712888,
+        "throughput_pts_s": 225852.57609304672,
+        "elapsed_ms": 8.855334017425776,
+        "repeats": 3
+      },
+      "speedups": {
+        "cpp_s2_vs_py_partial": 3.637454282730685,
+        "cpp_s3_vs_py_partial": 5.235497939046685,
+        "cpp_s3_vs_py_batch": 5.0045660527847,
+        "cpp_s2_vs_rust_partial": null,
+        "cpp_s3_vs_rust_batch": null,
+        "cpp_s3_vs_cpp_s2_ffi_amort": 1.4393302381566504
+      }
+    },
+    {
+      "model": "PEWMA(alpha=0.99, beta=1.0)",
+      "warmup_n": 500,
+      "measure_n": 10000,
+      "has_rust_kernel": false,
+      "pure_python_partial": {
+        "n_pts": 10000,
+        "p50_us": 2.834,
+        "p95_us": 3.0,
+        "p99_us": 3.333,
+        "mean_us": 2.842062496347353,
+        "throughput_pts_s": 351857.1464509348,
+        "elapsed_ms": 28.42062496347353
+      },
+      "pure_python_batch": {
+        "n_pts": 10000,
+        "mean_us": 1.578341651475057,
+        "throughput_pts_s": 633576.3863707447,
+        "elapsed_ms": 15.78341651475057,
+        "repeats": 2
+      },
+      "rust_kernels_partial": null,
+      "rust_kernels_batch": null,
+      "cpp_slice2_partial": {
+        "n_pts": 10000,
+        "p50_us": 1.833,
+        "p95_us": 1.917,
+        "p99_us": 2.0,
+        "mean_us": 1.829158398322761,
+        "throughput_pts_s": 546699.5099587579,
+        "elapsed_ms": 18.29158398322761
+      },
+      "cpp_slice3_batch": {
+        "n_pts": 10000,
+        "mean_us": 0.03974169958382845,
+        "throughput_pts_s": 25162487.02174067,
+        "elapsed_ms": 0.3974169958382845,
+        "repeats": 3
+      },
+      "speedups": {
+        "cpp_s2_vs_py_partial": 1.553754174025262,
+        "cpp_s3_vs_py_partial": 71.51336067931616,
+        "cpp_s3_vs_py_batch": 39.71500132111386,
+        "cpp_s2_vs_rust_partial": null,
+        "cpp_s3_vs_rust_batch": null,
+        "cpp_s3_vs_cpp_s2_ffi_amort": 46.02617445850443
+      }
+    },
+    {
+      "model": "MAD(window=500)",
+      "warmup_n": 600,
+      "measure_n": 10000,
+      "has_rust_kernel": false,
+      "pure_python_partial": {
+        "n_pts": 10000,
+        "p50_us": 5.834,
+        "p95_us": 6.042,
+        "p99_us": 6.5,
+        "mean_us": 5.8730042015668005,
+        "throughput_pts_s": 170270.60864918501,
+        "elapsed_ms": 58.730042015668005
+      },
+      "pure_python_batch": {
+        "n_pts": 10000,
+        "mean_us": 4.619406251003966,
+        "throughput_pts_s": 216478.03757954034,
+        "elapsed_ms": 46.19406251003966,
+        "repeats": 2
+      },
+      "rust_kernels_partial": null,
+      "rust_kernels_batch": null,
+      "cpp_slice2_partial": {
+        "n_pts": 10000,
+        "p50_us": 2.0,
+        "p95_us": 2.167,
+        "p99_us": 2.41601,
+        "mean_us": 2.1160167001653463,
+        "throughput_pts_s": 472586.0622564367,
+        "elapsed_ms": 21.160167001653463
+      },
+      "cpp_slice3_batch": {
+        "n_pts": 10000,
+        "mean_us": 0.16509999986737967,
+        "throughput_pts_s": 6056935.19565883,
+        "elapsed_ms": 1.6509999986737967,
+        "repeats": 3
+      },
+      "speedups": {
+        "cpp_s2_vs_py_partial": 2.775499929233962,
+        "cpp_s3_vs_py_partial": 35.57240585272214,
+        "cpp_s3_vs_py_batch": 27.979444304752327,
+        "cpp_s2_vs_rust_partial": null,
+        "cpp_s3_vs_rust_batch": null,
+        "cpp_s3_vs_cpp_s2_ffi_amort": 12.816576025833342
+      }
+    }
+  ],
+  "slice_4_multi_stream": [
+    {
+      "workload": "LODA(d=16, cuts=100)",
+      "num_streams": 8,
+      "pts_per_stream": 4000,
+      "total_pts": 32000,
+      "pure_python_seq": {
+        "elapsed_ms": 1059.5507089747116,
+        "throughput_pts_s": 30201.48042840274
+      },
+      "pure_python_threadpool_8": {
+        "elapsed_ms": 2455.267791985534,
+        "throughput_pts_s": 13033.20155318868,
+        "scaling_vs_py_seq": 0.43154181080910553
+      },
+      "rust_kernels_threadpool_8": {
+        "elapsed_ms": 1599.0269589819945,
+        "throughput_pts_s": 20012.17041417019,
+        "speedup_vs_py_seq": 0.6626221672017741
+      },
+      "cpp_seq": {
+        "elapsed_ms": 23.894165991805494,
+        "throughput_pts_s": 1339239.04316118,
+        "speedup_vs_py_seq": 44.343489927126335
+      },
+      "cpp_multi_stream_pool": {
+        "elapsed_ms": 6.242832983843982,
+        "throughput_pts_s": 5125877.960024524,
+        "scaling_vs_cpp_seq": 3.827455588455103,
+        "speedup_vs_py_seq": 169.72273833318226,
+        "speedup_vs_py_threadpool": 393.2938456530227,
+        "speedup_vs_rust_threadpool": 256.13803270408886
+      }
+    },
+    {
+      "workload": "HalfSpaceTrees(d=16, T=25, D=15)",
+      "num_streams": 8,
+      "pts_per_stream": 4000,
+      "total_pts": 32000,
+      "pure_python_seq": {
+        "elapsed_ms": 1710.482000024058,
+        "throughput_pts_s": 18708.17699312236
+      },
+      "pure_python_threadpool_8": {
+        "elapsed_ms": 9649.086375022307,
+        "throughput_pts_s": 3316.376157937131,
+        "scaling_vs_py_seq": 0.17726880385813767
+      },
+      "rust_kernels_threadpool_8": {
+        "elapsed_ms": 314.101625001058,
+        "throughput_pts_s": 101877.8556140619,
+        "speedup_vs_py_seq": 5.445632444653213
+      },
+      "cpp_seq": {
+        "elapsed_ms": 95.53125000093132,
+        "throughput_pts_s": 334968.92377821956,
+        "speedup_vs_py_seq": 17.90494733406485
+      },
+      "cpp_multi_stream_pool": {
+        "elapsed_ms": 23.53491703979671,
+        "throughput_pts_s": 1359681.8695340687,
+        "scaling_vs_cpp_seq": 4.059128393756025,
+        "speedup_vs_py_seq": 72.67848011240888,
+        "speedup_vs_py_threadpool": 409.9902438026888,
+        "speedup_vs_rust_threadpool": 13.346196397035234
+      }
+    }
+  ]
+}

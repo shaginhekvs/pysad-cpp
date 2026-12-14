@@ -1,0 +1,65 @@
+{
+  "manuscript": [
+    "paper/main.tex",
+    "paper/references.bib",
+    "paper/main.pdf",
+    "paper/index.html",
+    "/Users/keshavsingh/Documents/CodingStuff/pysad-cpp/output/pdf/pysad-cpp-streaming-anomaly-detection-2026-12-14.pdf"
+  ],
+  "figures": [
+    "figures/fig1_architecture.pdf",
+    "figures/fig2_speedup_landscape.pdf",
+    "figures/fig3_hardware_crossover_and_scaling.pdf",
+    "figures/fig4_correctness_and_coverage.pdf"
+  ],
+  "provenance": [
+    "paper/data/verified_results.json",
+    "paper/claims.json",
+    "paper/figures/provenance.json",
+    "paper/audit_parity.json",
+    "paper/pdf-build.json"
+  ],
+  "pages": 8,
+  "artifacts": {
+    "paper/main.tex": {
+      "bytes": 32632,
+      "sha256": "8d9b2587d05b02bb05413154b3df3228a50a86b5cc4c9572977f2f8e348c4c32"
+    },
+    "paper/references.bib": {
+      "bytes": 5465,
+      "sha256": "45edc5afed5461e00a76d52666f99f5b3373e0d99d515305eb12edc2ec6c34b7"
+    },
+    "paper/main.pdf": {
+      "bytes": 301325,
+      "sha256": "665be1f504b8a918457cdd05629875f2d3905e99f4ceda265f77554b4962059e"
+    },
+    "output/pdf/pysad-cpp-streaming-anomaly-detection-2026-12-14.pdf": {
+      "bytes": 301325,
+      "sha256": "665be1f504b8a918457cdd05629875f2d3905e99f4ceda265f77554b4962059e"
+    },
+    "paper/index.html": {
+      "bytes": 581990,
+      "sha256": "8623f0a68b957d8e73f6bf45508b790d3442f86989b0c187eee51f512d84de7c"
+    },
+    "paper/claims.json": {
+      "bytes": 1968,
+      "sha256": "2ff61afcd3c13a53c8f1771c757c7a15d2627cd04a884c7991e3a1527b54c136"
+    },
+    "paper/pdf-build.json": {
+      "bytes": 389,
+      "sha256": "32f8c85099913bbe9d78dd46f51f42edb761c854074afc718b3ae5fb8ec2c726"
+    },
+    "paper/audit_parity.json": {
+      "bytes": 896,
+      "sha256": "2ebb37395a40b1d06f8b355916b0937d02cb6ea72b4d9c7b2efcbaad9139d1d5"
+    },
+    "paper/data/verified_results.json": {
+      "bytes": 11530,
+      "sha256": "14928f54cb89dc9b587786071e2170eb55e98ac2959e494e1acbcca87773b0f6"
+    },
+    "paper/figures/provenance.json": {
+      "bytes": 2603,
+      "sha256": "c8121e3f7a2a7883279458def9e2301bb49927cc092e32a9f96460f52a6a9898"
+    }
+  }
+}

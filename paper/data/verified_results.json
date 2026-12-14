@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "title": "PySAD-C++: Hardware-Aware Streaming Anomaly Detection with Transparent Python Interoperability",
+    "date": "2026-12-14",
+    "hardware": {
+      "soc": "Apple M1 Pro",
+      "arch": "arm64",
+      "p_cores": 6,
+      "e_cores": 2,
+      "ram_gib": 16,
+      "os": "macOS 26.7.3 (Build 25G342)",
+      "compiler": "Apple Clang 21.0.0 (-O3 -std=c++20 -Wall -Wextra -Werror -fno-fast-math)",
+      "metal_gpu": "Apple M1 Pro (unified memory, recommendedMaxWorkingSetSize=12124 MiB)"
+    },
+    "baselines": {
+      "python": "pysad==0.9.0 (Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1)",
+      "rust_kernels": "pysad-kernels==0.1.0 (PyO3 leaf helpers for LODA, HalfSpaceTrees, RRCF, StreamKMPlusPlus)"
+    },
+    "components_ported": 18,
+    "models_ported": 15,
+    "transforms_ported": 3,
+    "cpp_tests": "8/8 CTest PASS (1.01s); Release, ASan+UBSan (0 errors), TSan (0 data races)",
+    "python_tests": "105/105 pytest PASS",
+    "standalone_consumer": "find_package(sad_kernels CONFIG REQUIRED) -> 0 Python linkage verified via otool -L"
+  },
+  "speedups_18_components": [
+    {"name": "OneShotSTL", "category": "Transform", "py_ms": 389.11, "rust_ms": null, "cpp_ms": 2.26, "vs_py": 172.0, "vs_rust": null},
+    {"name": "LODA", "category": "Projection/Sketch", "py_ms": 166.65, "rust_ms": 120.70, "cpp_ms": 3.70, "vs_py": 45.04, "vs_rust": 32.62},
+    {"name": "PEWMA", "category": "Univariate", "py_ms": 15.80, "rust_ms": null, "cpp_ms": 0.40, "vs_py": 39.72, "vs_rust": null},
+    {"name": "StandardAbsDev (mean)", "category": "Univariate", "py_ms": 2.67, "rust_ms": null, "cpp_ms": 0.07, "vs_py": 37.90, "vs_rust": null},
+    {"name": "StreamKM++", "category": "Clustering", "py_ms": 713.44, "rust_ms": 566.68, "cpp_ms": 18.94, "vs_py": 37.70, "vs_rust": 29.90},
+    {"name": "MAD", "category": "Univariate", "py_ms": 46.20, "rust_ms": null, "cpp_ms": 1.65, "vs_py": 27.98, "vs_rust": null},
+    {"name": "RRCF", "category": "Tree/Forest", "py_ms": 2818.18, "rust_ms": 2337.88, "cpp_ms": 106.14, "vs_py": 26.55, "vs_rust": 22.03},
+    {"name": "RSHash", "category": "Projection/Sketch", "py_ms": 329.48, "rust_ms": null, "cpp_ms": 13.53, "vs_py": 24.40, "vs_rust": null},
+    {"name": "DAMP", "category": "Subsequence/FFT", "py_ms": 54.54, "rust_ms": null, "cpp_ms": 2.49, "vs_py": 21.90, "vs_rust": null},
+    {"name": "HalfSpaceTrees", "category": "Tree/Forest", "py_ms": 105.30, "rust_ms": 18.16, "cpp_ms": 5.40, "vs_py": 19.47, "vs_rust": 3.36},
+    {"name": "EXPoSE", "category": "Kernel/RFF", "py_ms": 125.94, "rust_ms": null, "cpp_ms": 6.89, "vs_py": 18.30, "vs_rust": null},
+    {"name": "OnlineIForest", "category": "Tree/Forest", "py_ms": 101.99, "rust_ms": null, "cpp_ms": 6.17, "vs_py": 16.50, "vs_rust": null},
+    {"name": "DrainLogParser", "category": "Transform", "py_ms": 9.05, "rust_ms": null, "cpp_ms": 0.90, "vs_py": 10.10, "vs_rust": null},
+    {"name": "KNNCAD", "category": "Distance", "py_ms": 40.03, "rust_ms": null, "cpp_ms": 4.23, "vs_py": 9.50, "vs_rust": null},
+    {"name": "ConformalCalibrator", "category": "Transform", "py_ms": 2.37, "rust_ms": null, "cpp_ms": 0.34, "vs_py": 7.10, "vs_rust": null},
+    {"name": "xStream", "category": "Projection/Sketch", "py_ms": 186.96, "rust_ms": null, "cpp_ms": 33.00, "vs_py": 5.70, "vs_rust": null},
+    {"name": "ExactStorm", "category": "Distance", "py_ms": 44.32, "rust_ms": null, "cpp_ms": 8.86, "vs_py": 5.00, "vs_rust": null},
+    {"name": "SAND", "category": "Subsequence/FFT", "py_ms": 123.93, "rust_ms": null, "cpp_ms": 34.73, "vs_py": 3.60, "vs_rust": null}
+  ],
+  "slice1_native_cpp_single_point": [
+    {"model": "PEWMA", "p50_ns": 41.0, "p95_ns": 42.0, "p99_ns": 42.0, "p999_ns": 84.0, "mean_ns": 39.2, "pts_per_s": 25535714},
+    {"model": "MAD", "p50_ns": 166.0, "p95_ns": 209.0, "p99_ns": 250.0, "p999_ns": 333.0, "mean_ns": 171.5, "pts_per_s": 5829483},
+    {"model": "LODA", "p50_ns": 792.0, "p95_ns": 959.0, "p99_ns": 1917.0, "p999_ns": 4375.0, "mean_ns": 837.8, "pts_per_s": 1193579},
+    {"model": "HalfSpaceTrees", "p50_ns": 2334.0, "p95_ns": 3375.0, "p99_ns": 6084.0, "p999_ns": 58875.0, "mean_ns": 2845.1, "pts_per_s": 351488},
+    {"model": "ExactStorm", "p50_ns": 4500.0, "p95_ns": 7208.0, "p99_ns": 8666.0, "p999_ns": 10750.0, "mean_ns": 4916.3, "pts_per_s": 203404},
+    {"model": "RRCF", "p50_ns": 48125.0, "p95_ns": 72792.0, "p99_ns": 96125.0, "p999_ns": 120042.0, "mean_ns": 41134.8, "pts_per_s": 24310}
+  ],
+  "slice2_vs_slice3_ffi": [
+    {"model": "LODA", "py_us": 33.33, "rust_us": 24.14, "cpp_s2_us": 2.44, "cpp_s3_us": 0.74, "s2_p99_us": 3.96, "rust_p99_us": 178.55},
+    {"model": "HalfSpaceTrees", "py_us": 52.65, "rust_us": 9.08, "cpp_s2_us": 4.92, "cpp_s3_us": 2.70, "s2_p99_us": 16.09, "rust_p99_us": 17.63},
+    {"model": "RRCF", "py_us": 1409.09, "rust_us": 1168.94, "cpp_s2_us": 56.71, "cpp_s3_us": 53.07, "s2_p99_us": 108.24, "rust_p99_us": 1691.89},
+    {"model": "ExactStorm", "py_us": 22.16, "rust_us": null, "cpp_s2_us": 6.37, "cpp_s3_us": 4.43, "s2_p99_us": 10.92, "rust_p99_us": null},
+    {"model": "PEWMA", "py_us": 1.58, "rust_us": null, "cpp_s2_us": 1.83, "cpp_s3_us": 0.04, "s2_p99_us": 2.00, "rust_p99_us": null},
+    {"model": "MAD", "py_us": 4.62, "rust_us": null, "cpp_s2_us": 2.12, "cpp_s3_us": 0.17, "s2_p99_us": 2.42, "rust_p99_us": null}
+  ],
+  "slice4_native_multistream_loda": [
+    {"threads": 1, "elapsed_ms": 125.82, "pts_per_s": 1271637, "speedup": 1.00, "rss_mib": 35.47},
+    {"threads": 2, "elapsed_ms": 63.67, "pts_per_s": 2512872, "speedup": 1.98, "rss_mib": 35.58},
+    {"threads": 4, "elapsed_ms": 33.35, "pts_per_s": 4797170, "speedup": 3.77, "rss_mib": 35.69},
+    {"threads": 6, "elapsed_ms": 27.36, "pts_per_s": 5848915, "speedup": 4.60, "rss_mib": 35.86},
+    {"threads": 8, "elapsed_ms": 26.07, "pts_per_s": 6136166, "speedup": 4.83, "rss_mib": 35.95}
+  ],
+  "slice4_native_multistream_hst": [
+    {"threads": 1, "elapsed_ms": 498.29, "pts_per_s": 321098, "speedup": 1.00, "rss_mib": 387.03},
+    {"threads": 2, "elapsed_ms": 243.45, "pts_per_s": 657216, "speedup": 2.05, "rss_mib": 387.05},
+    {"threads": 4, "elapsed_ms": 135.85, "pts_per_s": 1177734, "speedup": 3.67, "rss_mib": 387.14},
+    {"threads": 6, "elapsed_ms": 114.85, "pts_per_s": 1393090, "speedup": 4.34, "rss_mib": 387.30},
+    {"threads": 8, "elapsed_ms": 109.56, "pts_per_s": 1460399, "speedup": 4.55, "rss_mib": 387.30}
+  ],
+  "slice4_python_8streams": {
+    "LODA": {
+      "py_seq_pts_s": 30201,
+      "py_tp8_pts_s": 13033,
+      "rust_tp8_pts_s": 20012,
+      "cpp_seq_pts_s": 1339239,
+      "cpp_multi_pts_s": 5125878,
+      "vs_py_seq": 169.72,
+      "vs_py_tp8": 393.29,
+      "vs_rust_tp8": 256.14
+    },
+    "HalfSpaceTrees": {
+      "py_seq_pts_s": 18708,
+      "py_tp8_pts_s": 3316,
+      "rust_tp8_pts_s": 101878,
+      "cpp_seq_pts_s": 334969,
+      "cpp_multi_pts_s": 1359682,
+      "vs_py_seq": 72.68,
+      "vs_py_tp8": 409.99,
+      "vs_rust_tp8": 13.35
+    }
+  },
+  "slice5_apple_m1_pro_hardware_crossover": {
+    "matmul_nt_M256_D128": [
+      {"B": 1, "scalar_us": 17.38, "neon_us": 4.17, "amx_us": 2.25, "metal_f32_us": 541.96},
+      {"B": 16, "scalar_us": 272.67, "neon_us": 58.08, "amx_us": 7.00, "metal_f32_us": 594.79},
+      {"B": 64, "scalar_us": 1084.50, "neon_us": 241.46, "amx_us": 17.88, "metal_f32_us": 517.46},
+      {"B": 256, "scalar_us": 4339.71, "neon_us": 938.71, "amx_us": 60.17, "metal_f32_us": 654.33},
+      {"B": 1024, "scalar_us": 17392.92, "neon_us": 3746.96, "amx_us": 151.67, "metal_f32_us": 1016.92},
+      {"B": 4096, "scalar_us": 69220.54, "neon_us": 15005.58, "amx_us": 487.00, "metal_f32_us": 2997.58}
+    ],
+    "cdist_count_le_W4096_D64": [
+      {"B": 1, "scalar_us": 105.62, "neon_us": 42.04, "amx_us": 71.71, "metal_f32_us": 1591.12},
+      {"B": 16, "scalar_us": 1722.46, "neon_us": 673.38, "amx_us": 178.00, "metal_f32_us": 2092.29},
+      {"B": 64, "scalar_us": 6854.58, "neon_us": 2705.21, "amx_us": 476.83, "metal_f32_us": 3237.50},
+      {"B": 256, "scalar_us": 27472.58, "neon_us": 10911.12, "amx_us": 1872.83, "metal_f32_us": 10197.88},
+      {"B": 1024, "scalar_us": 114659.38, "neon_us": 44305.75, "amx_us": 7090.92, "metal_f32_us": 36556.42}
+    ]
+  },
+  "tier3_statistical_auroc": [
+    {"model": "LODA", "seeds": 30, "py_auroc": 0.99911, "cpp_auroc": 0.99913, "delta": 0.00002, "ci_lo": -0.00034, "ci_hi": 0.00036},
+    {"model": "HalfSpaceTrees", "seeds": 30, "py_auroc": 0.99064, "cpp_auroc": 0.99046, "delta": -0.00018, "ci_lo": -0.00488, "ci_hi": 0.00447},
+    {"model": "RRCF", "seeds": 30, "py_auroc": 0.99466, "cpp_auroc": 0.99528, "delta": 0.00063, "ci_lo": -0.00046, "ci_hi": 0.00171},
+    {"model": "xStream", "seeds": 15, "py_auroc": 0.97942, "cpp_auroc": 0.97998, "delta": 0.00057, "ci_lo": -0.00140, "ci_hi": 0.00253},
+    {"model": "RSHash", "seeds": 15, "py_auroc": 0.97136, "cpp_auroc": 0.97232, "delta": 0.00096, "ci_lo": -0.00307, "ci_hi": 0.00495},
+    {"model": "OnlineIForest", "seeds": 15, "py_auroc": 0.90357, "cpp_auroc": 0.92139, "delta": 0.01782, "ci_lo": -0.01142, "ci_hi": 0.04903},
+    {"model": "StreamKM++", "seeds": 15, "py_auroc": 0.94737, "cpp_auroc": 0.93624, "delta": -0.01113, "ci_lo": -0.02123, "ci_hi": -0.00063},
+    {"model": "EXPoSE", "seeds": 10, "py_auroc": 0.99749, "cpp_auroc": 0.99736, "delta": -0.00013, "ci_lo": -0.00129, "ci_hi": 0.00097},
+    {"model": "SAND", "seeds": 10, "py_auroc": 0.95832, "cpp_auroc": 0.95604, "delta": -0.00228, "ci_lo": -0.00495, "ci_hi": 0.00038}
+  ],
+  "coverage_summary": {
+    "m1_core_with_live_metal": {"lines": 5901, "line_pct": 91.61, "region_pct": 93.73, "function_pct": 98.56, "branch_pct": 83.69, "non_metal_line_pct": 92.95, "non_metal_branch_pct": 86.27},
+    "m3_all_18_sandbox": {"lines": 14706, "line_pct": 86.50, "region_pct": 88.98, "function_pct": 90.00, "branch_pct": 80.26},
+    "top_files": [
+      {"file": "serialization.hpp", "line_pct": 100.00, "branch_pct": 100.00},
+      {"file": "univariate.hpp", "line_pct": 98.99, "branch_pct": 90.52},
+      {"file": "treeshap.hpp", "line_pct": 98.71, "branch_pct": 92.86},
+      {"file": "half_space_trees.hpp", "line_pct": 97.56, "branch_pct": 84.27},
+      {"file": "config.hpp", "line_pct": 96.80, "branch_pct": 95.24},
+      {"file": "exact_storm.hpp", "line_pct": 96.67, "branch_pct": 86.61},
+      {"file": "loda.hpp", "line_pct": 93.39, "branch_pct": 81.85},
+      {"file": "rng.hpp", "line_pct": 92.48, "branch_pct": 95.05},
+      {"file": "knn_cad.hpp", "line_pct": 91.49, "branch_pct": 82.43},
+      {"file": "sand.hpp", "line_pct": 89.55, "branch_pct": 84.42},
+      {"file": "allocators.hpp", "line_pct": 88.66, "branch_pct": 82.71},
+      {"file": "xstream.hpp", "line_pct": 88.47, "branch_pct": 82.99},
+      {"file": "rrcf.hpp", "line_pct": 88.46, "branch_pct": 82.33},
+      {"file": "fft.hpp", "line_pct": 87.89, "branch_pct": 79.38},
+      {"file": "simd.cpp", "line_pct": 87.28, "branch_pct": 87.61},
+      {"file": "stream_km_plusplus.hpp", "line_pct": 86.70, "branch_pct": 79.46},
+      {"file": "rs_hash.hpp", "line_pct": 86.41, "branch_pct": 76.53},
+      {"file": "one_shot_stl.hpp", "line_pct": 85.02, "branch_pct": 79.20},
+      {"file": "conformal_calibrator.hpp", "line_pct": 83.98, "branch_pct": 83.33},
+      {"file": "damp.hpp", "line_pct": 83.05, "branch_pct": 80.65},
+      {"file": "expose.hpp", "line_pct": 80.04, "branch_pct": 72.22},
+      {"file": "drain_log_parser.hpp", "line_pct": 77.36, "branch_pct": 72.75},
+      {"file": "metal_backend.mm (live GPU)", "line_pct": 73.32, "branch_pct": 54.95}
+    ]
+  }
+}

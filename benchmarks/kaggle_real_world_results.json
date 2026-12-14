@@ -1,0 +1,1005 @@
+{
+  "experiments": [
+    {
+      "dataset": "kaggle_creditcard_15k",
+      "dataset_desc": "Kaggle Credit Card Fraud (first 15,000 chronological txns, 30 feats, 61 frauds)",
+      "model": "LODA",
+      "python": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9592298297228402,
+          "auprc": 0.48850410839658465,
+          "f1": 0.4918032786885246
+        },
+        "wall_ms": 577.15575,
+        "train_total_ms": 315.583555,
+        "infer_total_ms": 255.948926,
+        "train_mean_us": 21.038903666666666,
+        "infer_mean_us": 17.063261733333334,
+        "e2e_mean_us": 38.1021654,
+        "e2e_p50_us": 30.708,
+        "e2e_p95_us": 62.41904999999998,
+        "e2e_p99_us": 220.37625000000003,
+        "throughput_pts_s": 25989.518427218303
+      },
+      "cpp_single_point": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.965097407050969,
+          "auprc": 0.4632542916571559,
+          "f1": 0.4918032786885246
+        },
+        "wall_ms": 74.009,
+        "train_total_ms": 28.574074,
+        "infer_total_ms": 40.252223,
+        "train_mean_us": 1.9049382666666668,
+        "infer_mean_us": 2.683481533333333,
+        "e2e_mean_us": 4.5884198,
+        "e2e_p50_us": 4.5,
+        "e2e_p95_us": 4.916,
+        "e2e_p99_us": 6.125,
+        "throughput_pts_s": 202678.05266926993
+      },
+      "cpp_fused": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9650952123334346,
+          "auprc": 0.46325424961967787,
+          "f1": 0.4918032786885246
+        },
+        "wall_ms": 16.274625,
+        "e2e_mean_us": 1.084975,
+        "throughput_pts_s": 921680.223046614
+      },
+      "speedup_single_point": 7.798453566458134,
+      "speedup_fused": 35.46353602617572,
+      "auroc_delta": 0.005867577328128815
+    },
+    {
+      "dataset": "kaggle_creditcard_15k",
+      "dataset_desc": "Kaggle Credit Card Fraud (first 15,000 chronological txns, 30 feats, 61 frauds)",
+      "model": "HalfSpaceTrees",
+      "python": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.969354061708873,
+          "auprc": 0.39576989138089896,
+          "f1": 0.4098360655737705
+        },
+        "wall_ms": 227.069584,
+        "train_total_ms": 107.898744,
+        "infer_total_ms": 113.882343,
+        "train_mean_us": 7.1932496,
+        "infer_mean_us": 7.592156200000001,
+        "e2e_mean_us": 14.785405800000001,
+        "e2e_p50_us": 13.958,
+        "e2e_p95_us": 16.25,
+        "e2e_p99_us": 29.625,
+        "throughput_pts_s": 66059.0455831372
+      },
+      "cpp_single_point": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9752040812967269,
+          "auprc": 0.46971966486041766,
+          "f1": 0.45901639344262296
+        },
+        "wall_ms": 115.228041,
+        "train_total_ms": 55.635299,
+        "infer_total_ms": 54.228692,
+        "train_mean_us": 3.7090199333333334,
+        "infer_mean_us": 3.6152461333333337,
+        "e2e_mean_us": 7.3242660666666675,
+        "e2e_p50_us": 6.834,
+        "e2e_p95_us": 7.75,
+        "e2e_p99_us": 13.209410000000009,
+        "throughput_pts_s": 130176.64684588363
+      },
+      "cpp_fused": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9752040812967269,
+          "auprc": 0.46971966486041766,
+          "f1": 0.45901639344262296
+        },
+        "wall_ms": 39.149291,
+        "e2e_mean_us": 2.609952733333333,
+        "throughput_pts_s": 383148.70121147274
+      },
+      "speedup_single_point": 1.970610469720647,
+      "speedup_fused": 5.800094412948628,
+      "auroc_delta": 0.005850019587853916
+    },
+    {
+      "dataset": "kaggle_creditcard_15k",
+      "dataset_desc": "Kaggle Credit Card Fraud (first 15,000 chronological txns, 30 feats, 61 frauds)",
+      "model": "RSHash",
+      "python": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9665931070506397,
+          "auprc": 0.3346120168973238,
+          "f1": 0.39344262295081966
+        },
+        "wall_ms": 5005.233333,
+        "train_total_ms": 2433.26933,
+        "infer_total_ms": 2564.261063,
+        "train_mean_us": 162.21795533333335,
+        "infer_mean_us": 170.95073753333332,
+        "e2e_mean_us": 333.1686928666667,
+        "e2e_p50_us": 321.708,
+        "e2e_p95_us": 397.42229999999995,
+        "e2e_p99_us": 477.41825,
+        "throughput_pts_s": 2996.8632832966073
+      },
+      "cpp_single_point": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.969300291129281,
+          "auprc": 0.3690525346879261,
+          "f1": 0.4098360655737705
+        },
+        "wall_ms": 237.116625,
+        "train_total_ms": 108.039402,
+        "infer_total_ms": 123.288034,
+        "train_mean_us": 7.2026268,
+        "infer_mean_us": 8.219202266666667,
+        "e2e_mean_us": 15.421829066666668,
+        "e2e_p50_us": 15.0,
+        "e2e_p95_us": 17.417,
+        "e2e_p99_us": 21.20982000000002,
+        "throughput_pts_s": 63260.00971041149
+      },
+      "cpp_fused": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.969300291129281,
+          "auprc": 0.3690525346879261,
+          "f1": 0.4098360655737705
+        },
+        "wall_ms": 120.293625,
+        "e2e_mean_us": 8.019575,
+        "throughput_pts_s": 124694.88719788767
+      },
+      "speedup_single_point": 21.108740616563686,
+      "speedup_fused": 41.608467057169484,
+      "auroc_delta": 0.0027071840786412338
+    },
+    {
+      "dataset": "kaggle_creditcard_15k",
+      "dataset_desc": "Kaggle Credit Card Fraud (first 15,000 chronological txns, 30 feats, 61 frauds)",
+      "model": "xStream",
+      "python": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9669025622229855,
+          "auprc": 0.3803645810799859,
+          "f1": 0.4262295081967213
+        },
+        "wall_ms": 6827.120459,
+        "train_total_ms": 3134.839836,
+        "infer_total_ms": 3683.119402,
+        "train_mean_us": 208.9893224,
+        "infer_mean_us": 245.54129346666664,
+        "e2e_mean_us": 454.53061586666666,
+        "e2e_p50_us": 434.4795,
+        "e2e_p95_us": 590.9621999999999,
+        "e2e_p99_us": 735.8879200000002,
+        "throughput_pts_s": 2197.119574801983
+      },
+      "cpp_single_point": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9612522619307589,
+          "auprc": 0.364269933501458,
+          "f1": 0.4098360655737705
+        },
+        "wall_ms": 1207.603917,
+        "train_total_ms": 577.219658,
+        "infer_total_ms": 623.089791,
+        "train_mean_us": 38.481310533333335,
+        "infer_mean_us": 41.539319400000004,
+        "e2e_mean_us": 80.02062993333332,
+        "e2e_p50_us": 75.458,
+        "e2e_p95_us": 106.96104999999997,
+        "e2e_p99_us": 154.87542000000002,
+        "throughput_pts_s": 12421.291276748982
+      },
+      "cpp_fused": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9612522619307589,
+          "auprc": 0.364269933501458,
+          "f1": 0.4098360655737705
+        },
+        "wall_ms": 765.105458,
+        "e2e_mean_us": 51.007030533333335,
+        "throughput_pts_s": 19605.140498161236
+      },
+      "speedup_single_point": 5.653443453512747,
+      "speedup_fused": 8.923110386437735,
+      "auroc_delta": -0.005650300292226684
+    },
+    {
+      "dataset": "nab_nyc_taxi_10k",
+      "dataset_desc": "NAB / Kaggle NYC Taxi (10,320 half-hourly pts, 1 feat, 1035 anomaly pts)",
+      "model": "PEWMA",
+      "python": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.4917805717496664,
+          "auprc": 0.09892230714455491,
+          "f1": 0.09951690821256039
+        },
+        "wall_ms": 37.892708,
+        "train_total_ms": 17.658331,
+        "infer_total_ms": 16.798886,
+        "train_mean_us": 1.711078585271318,
+        "infer_mean_us": 1.627799031007752,
+        "e2e_mean_us": 3.3388776162790696,
+        "e2e_p50_us": 3.292,
+        "e2e_p95_us": 3.417,
+        "e2e_p99_us": 3.542,
+        "throughput_pts_s": 272347.91453806893
+      },
+      "cpp_single_point": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.4917805717496664,
+          "auprc": 0.09892230714455491,
+          "f1": 0.09951690821256039
+        },
+        "wall_ms": 38.119167,
+        "train_total_ms": 16.378015,
+        "infer_total_ms": 18.35527,
+        "train_mean_us": 1.5870169573643411,
+        "infer_mean_us": 1.7786114341085273,
+        "e2e_mean_us": 3.3656283914728684,
+        "e2e_p50_us": 3.333,
+        "e2e_p95_us": 3.458,
+        "e2e_p99_us": 3.5838099999999993,
+        "throughput_pts_s": 270729.94538416853
+      },
+      "cpp_fused": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.4917805717496664,
+          "auprc": 0.09892230714455491,
+          "f1": 0.09951690821256039
+        },
+        "wall_ms": 0.449333,
+        "e2e_mean_us": 0.04354001937984497,
+        "throughput_pts_s": 22967376.08855793
+      },
+      "speedup_single_point": 0.9940591828777371,
+      "speedup_fused": 84.3310150823554,
+      "auroc_delta": 0.0
+    },
+    {
+      "dataset": "nab_nyc_taxi_10k",
+      "dataset_desc": "NAB / Kaggle NYC Taxi (10,320 half-hourly pts, 1 feat, 1035 anomaly pts)",
+      "model": "MedianAbsoluteDeviation",
+      "python": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.5211397011958928,
+          "auprc": 0.10084499055772489,
+          "f1": 0.08405797101449275
+        },
+        "wall_ms": 69.23475,
+        "train_total_ms": 18.541898,
+        "infer_total_ms": 47.163437,
+        "train_mean_us": 1.796695542635659,
+        "infer_mean_us": 4.570100484496124,
+        "e2e_mean_us": 6.366796027131783,
+        "e2e_p50_us": 6.25,
+        "e2e_p95_us": 6.542,
+        "e2e_p99_us": 7.833,
+        "throughput_pts_s": 149058.09582615667
+      },
+      "cpp_single_point": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.5211397011958928,
+          "auprc": 0.10084499055772489,
+          "f1": 0.08405797101449275
+        },
+        "wall_ms": 39.97575,
+        "train_total_ms": 17.874072,
+        "infer_total_ms": 18.583288,
+        "train_mean_us": 1.7319837209302325,
+        "infer_mean_us": 1.8007062015503874,
+        "e2e_mean_us": 3.5326899224806203,
+        "e2e_p50_us": 3.5,
+        "e2e_p95_us": 3.625,
+        "e2e_p99_us": 3.833,
+        "throughput_pts_s": 258156.5073826007
+      },
+      "cpp_fused": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.5211397011958928,
+          "auprc": 0.10084499055772489,
+          "f1": 0.08405797101449275
+        },
+        "wall_ms": 1.704792,
+        "e2e_mean_us": 0.16519302325581395,
+        "throughput_pts_s": 6053524.418228148
+      },
+      "speedup_single_point": 1.7319187257274724,
+      "speedup_fused": 40.61184590260865,
+      "auroc_delta": 0.0
+    },
+    {
+      "dataset": "nab_nyc_taxi_10k",
+      "dataset_desc": "NAB / Kaggle NYC Taxi (10,320 half-hourly pts, 1 feat, 1035 anomaly pts)",
+      "model": "OneShotSTL",
+      "python": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.4846065676549627,
+          "auprc": 0.09440742143730341,
+          "f1": 0.0782608695652174
+        },
+        "wall_ms": 3608.369,
+        "train_total_ms": 1799.466693,
+        "infer_total_ms": 1799.461506,
+        "train_mean_us": 174.36692761627907,
+        "infer_mean_us": 174.366425,
+        "e2e_mean_us": 348.7333526162791,
+        "e2e_p50_us": 338.209,
+        "e2e_p95_us": 424.4642499999999,
+        "e2e_p99_us": 508.7562499999997,
+        "throughput_pts_s": 2860.0179194533594
+      },
+      "cpp_single_point": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.484604954747541,
+          "auprc": 0.09440676859988434,
+          "f1": 0.0782608695652174
+        },
+        "wall_ms": 30.927666,
+        "train_total_ms": 12.339988,
+        "infer_total_ms": 12.335428,
+        "train_mean_us": 1.1957352713178295,
+        "infer_mean_us": 1.1952934108527131,
+        "e2e_mean_us": 2.3910286821705427,
+        "e2e_p50_us": 2.25,
+        "e2e_p95_us": 2.375,
+        "e2e_p99_us": 2.541,
+        "throughput_pts_s": 333681.8239048495
+      },
+      "cpp_fused": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.484604954747541,
+          "auprc": 0.09440676859988434,
+          "f1": 0.0782608695652174
+        },
+        "wall_ms": 16.031459,
+        "e2e_mean_us": 1.5534359496124033,
+        "throughput_pts_s": 643734.2976705987
+      },
+      "speedup_single_point": 116.67123539163933,
+      "speedup_fused": 225.08051201079076,
+      "auroc_delta": -1.612907421677523e-06
+    },
+    {
+      "dataset": "nab_nyc_taxi_10k",
+      "dataset_desc": "NAB / Kaggle NYC Taxi (10,320 half-hourly pts, 1 feat, 1035 anomaly pts)",
+      "model": "HalfSpaceTrees",
+      "python": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.5682586583211715,
+          "auprc": 0.14326454222418158,
+          "f1": 0.17294685990338166
+        },
+        "wall_ms": 191.783209,
+        "train_total_ms": 84.463334,
+        "infer_total_ms": 103.201452,
+        "train_mean_us": 8.184431589147287,
+        "infer_mean_us": 10.000140697674418,
+        "e2e_mean_us": 18.184572286821705,
+        "e2e_p50_us": 15.875,
+        "e2e_p95_us": 22.875,
+        "e2e_p99_us": 73.95249999999987,
+        "throughput_pts_s": 53810.7587927575
+      },
+      "cpp_single_point": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.568053923137157,
+          "auprc": 0.1424821807406339,
+          "f1": 0.17777777777777778
+        },
+        "wall_ms": 167.503166,
+        "train_total_ms": 86.880866,
+        "infer_total_ms": 75.88697,
+        "train_mean_us": 8.418688565891472,
+        "infer_mean_us": 7.353388565891473,
+        "e2e_mean_us": 15.772077131782947,
+        "e2e_p50_us": 9.459,
+        "e2e_p95_us": 17.96009999999997,
+        "e2e_p99_us": 74.21028999999989,
+        "throughput_pts_s": 61610.775762889156
+      },
+      "cpp_fused": {
+        "n_points": 10320,
+        "accuracy": {
+          "auroc": 0.568053923137157,
+          "auprc": 0.1424821807406339,
+          "f1": 0.17777777777777778
+        },
+        "wall_ms": 40.8035,
+        "e2e_mean_us": 3.953827519379845,
+        "throughput_pts_s": 252919.4799465732
+      },
+      "speedup_single_point": 1.1449527407738669,
+      "speedup_fused": 4.700165647554744,
+      "auroc_delta": -0.00020473518401453727
+    },
+    {
+      "dataset": "pysad_cardio_full",
+      "dataset_desc": "PySAD Quickstart Cardio (1,831 patients, 21 feats, 176 anomalies)",
+      "model": "LODA",
+      "python": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.9390414721230431,
+          "auprc": 0.5665792228707031,
+          "f1": 0.5511363636363636
+        },
+        "wall_ms": 74.608625,
+        "train_total_ms": 40.204809,
+        "infer_total_ms": 33.66045,
+        "train_mean_us": 21.957842162752595,
+        "infer_mean_us": 18.383642818132166,
+        "e2e_mean_us": 40.341484980884765,
+        "e2e_p50_us": 31.084,
+        "e2e_p95_us": 76.7915,
+        "e2e_p99_us": 236.16270000000011,
+        "throughput_pts_s": 24541.39853133602
+      },
+      "cpp_single_point": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.950329579785773,
+          "auprc": 0.601969698544186,
+          "f1": 0.6022727272727273
+        },
+        "wall_ms": 9.824417,
+        "train_total_ms": 3.362652,
+        "infer_total_ms": 5.820293,
+        "train_mean_us": 1.8365111960677225,
+        "infer_mean_us": 3.1787509557618785,
+        "e2e_mean_us": 5.015262151829601,
+        "e2e_p50_us": 4.875,
+        "e2e_p95_us": 5.333,
+        "e2e_p99_us": 6.695700000000001,
+        "throughput_pts_s": 186372.38219835336
+      },
+      "cpp_fused": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.950329579785773,
+          "auprc": 0.601969698544186,
+          "f1": 0.6022727272727273
+        },
+        "wall_ms": 3.057417,
+        "e2e_mean_us": 1.669807209175314,
+        "throughput_pts_s": 598871.5310996177
+      },
+      "speedup_single_point": 7.59420380873491,
+      "speedup_fused": 24.402502177491655,
+      "auroc_delta": 0.011288107662729918
+    },
+    {
+      "dataset": "pysad_cardio_full",
+      "dataset_desc": "PySAD Quickstart Cardio (1,831 patients, 21 feats, 176 anomalies)",
+      "model": "HalfSpaceTrees",
+      "python": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.8961892337269981,
+          "auprc": 0.5549069400062713,
+          "f1": 0.5056818181818182
+        },
+        "wall_ms": 28.05525,
+        "train_total_ms": 13.137095,
+        "infer_total_ms": 14.256755,
+        "train_mean_us": 7.17481977061715,
+        "infer_mean_us": 7.7863216821409065,
+        "e2e_mean_us": 14.961141452758056,
+        "e2e_p50_us": 14.25,
+        "e2e_p95_us": 17.0205,
+        "e2e_p99_us": 21.7251,
+        "throughput_pts_s": 65264.07713351333
+      },
+      "cpp_single_point": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.9507690195001374,
+          "auprc": 0.6412749865586658,
+          "f1": 0.6079545454545454
+        },
+        "wall_ms": 14.880667,
+        "train_total_ms": 6.825684,
+        "infer_total_ms": 7.369169,
+        "train_mean_us": 3.7278448935008193,
+        "infer_mean_us": 4.024669033315128,
+        "e2e_mean_us": 7.752513926815947,
+        "e2e_p50_us": 7.042,
+        "e2e_p95_us": 10.3125,
+        "e2e_p99_us": 13.716300000000013,
+        "throughput_pts_s": 123045.55971852606
+      },
+      "cpp_fused": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.9507690195001374,
+          "auprc": 0.6412749865586658,
+          "f1": 0.6079545454545454
+        },
+        "wall_ms": 5.549792,
+        "e2e_mean_us": 3.0310169306389954,
+        "throughput_pts_s": 329922.27456452424
+      },
+      "speedup_single_point": 1.8853489564681476,
+      "speedup_fused": 5.055189455748972,
+      "auroc_delta": 0.05457978577313927
+    },
+    {
+      "dataset": "pysad_cardio_full",
+      "dataset_desc": "PySAD Quickstart Cardio (1,831 patients, 21 feats, 176 anomalies)",
+      "model": "RobustRandomCutForest",
+      "python": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.8801428179071684,
+          "auprc": 0.3580909683803364,
+          "f1": 0.4090909090909091
+        },
+        "wall_ms": 2681.57225,
+        "train_total_ms": 1607.303895,
+        "infer_total_ms": 1072.82584,
+        "train_mean_us": 877.8284516657565,
+        "infer_mean_us": 585.9234516657564,
+        "e2e_mean_us": 1463.7519033315127,
+        "e2e_p50_us": 1434.541,
+        "e2e_p95_us": 1964.771,
+        "e2e_p99_us": 2325.383100000002,
+        "throughput_pts_s": 682.8083785547826
+      },
+      "cpp_single_point": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.8872219170557539,
+          "auprc": 0.3512827134618863,
+          "f1": 0.3693181818181818
+        },
+        "wall_ms": 154.209375,
+        "train_total_ms": 51.476692,
+        "infer_total_ms": 101.846383,
+        "train_mean_us": 28.113977061714913,
+        "infer_mean_us": 55.62336592026215,
+        "e2e_mean_us": 83.73734298197706,
+        "e2e_p50_us": 77.375,
+        "e2e_p95_us": 134.771,
+        "e2e_p99_us": 182.72490000000005,
+        "throughput_pts_s": 11873.467485358786
+      },
+      "cpp_fused": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.8872219170557539,
+          "auprc": 0.3512827134618863,
+          "f1": 0.3693181818181818
+        },
+        "wall_ms": 138.283791,
+        "e2e_mean_us": 75.52364336428181,
+        "throughput_pts_s": 13240.886634356157
+      },
+      "speedup_single_point": 17.389164893509232,
+      "speedup_fused": 19.39180456804225,
+      "auroc_delta": 0.00707909914858551
+    },
+    {
+      "dataset": "pysad_cardio_full",
+      "dataset_desc": "PySAD Quickstart Cardio (1,831 patients, 21 feats, 176 anomalies)",
+      "model": "StreamKMPlusPlus",
+      "python": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.7634097775336446,
+          "auprc": 0.34652063915029213,
+          "f1": 0.4090909090909091
+        },
+        "wall_ms": 8489.846625,
+        "train_total_ms": 8467.578867,
+        "infer_total_ms": 19.981088,
+        "train_mean_us": 4624.565192244675,
+        "infer_mean_us": 10.912664117968323,
+        "e2e_mean_us": 4635.477856362643,
+        "e2e_p50_us": 4765.5,
+        "e2e_p95_us": 5295.292,
+        "e2e_p99_us": 5911.887300000004,
+        "throughput_pts_s": 215.66938495782307
+      },
+      "cpp_single_point": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.72838849217248,
+          "auprc": 0.30796700703792934,
+          "f1": 0.3352272727272727
+        },
+        "wall_ms": 367.224834,
+        "train_total_ms": 359.832494,
+        "infer_total_ms": 6.072562,
+        "train_mean_us": 196.52238885854723,
+        "infer_mean_us": 3.316527580557073,
+        "e2e_mean_us": 199.8389164391043,
+        "e2e_p50_us": 201.0,
+        "e2e_p95_us": 252.646,
+        "e2e_p99_us": 318.75010000000015,
+        "throughput_pts_s": 4986.04623237436
+      },
+      "cpp_fused": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.72838849217248,
+          "auprc": 0.30796700703792934,
+          "f1": 0.3352272727272727
+        },
+        "wall_ms": 361.887541,
+        "e2e_mean_us": 197.64475204806118,
+        "throughput_pts_s": 5059.582860853449
+      },
+      "speedup_single_point": 23.118933794657256,
+      "speedup_fused": 23.45990304485227,
+      "auroc_delta": -0.035021285361164556
+    },
+    {
+      "dataset": "pysad_cardio_full",
+      "dataset_desc": "PySAD Quickstart Cardio (1,831 patients, 21 feats, 176 anomalies)",
+      "model": "ExactStorm",
+      "python": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.891815435319967,
+          "auprc": 0.5754173631784373,
+          "f1": 0.5965909090909091
+        },
+        "wall_ms": 33.249542,
+        "train_total_ms": 3.591607,
+        "infer_total_ms": 28.987421,
+        "train_mean_us": 1.9615548880393228,
+        "infer_mean_us": 15.831469688694702,
+        "e2e_mean_us": 17.793024576734023,
+        "e2e_p50_us": 17.416,
+        "e2e_p95_us": 18.9795,
+        "e2e_p99_us": 26.545600000000043,
+        "throughput_pts_s": 55068.4277094704
+      },
+      "cpp_single_point": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.891815435319967,
+          "auprc": 0.5754173631784373,
+          "f1": 0.5965909090909091
+        },
+        "wall_ms": 11.896541,
+        "train_total_ms": 2.738833,
+        "infer_total_ms": 8.516314,
+        "train_mean_us": 1.495812670671764,
+        "infer_mean_us": 4.651181867831786,
+        "e2e_mean_us": 6.14699453850355,
+        "e2e_p50_us": 6.0,
+        "e2e_p95_us": 8.9585,
+        "e2e_p99_us": 10.766800000000003,
+        "throughput_pts_s": 153910.28366984992
+      },
+      "cpp_fused": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.891815435319967,
+          "auprc": 0.5754173631784373,
+          "f1": 0.5965909090909091
+        },
+        "wall_ms": 5.545833,
+        "e2e_mean_us": 3.0288547241944292,
+        "throughput_pts_s": 330157.7959523844
+      },
+      "speedup_single_point": 2.7948915571341284,
+      "speedup_fused": 5.99540988702689,
+      "auroc_delta": 0.0
+    },
+    {
+      "dataset": "pysad_cardio_full",
+      "dataset_desc": "PySAD Quickstart Cardio (1,831 patients, 21 feats, 176 anomalies)",
+      "model": "xStream",
+      "python": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.8653220269156824,
+          "auprc": 0.3065987084319511,
+          "f1": 0.32954545454545453
+        },
+        "wall_ms": 804.357292,
+        "train_total_ms": 387.167018,
+        "infer_total_ms": 416.120002,
+        "train_mean_us": 211.45112943746585,
+        "infer_mean_us": 227.26379137083563,
+        "e2e_mean_us": 438.7149208083015,
+        "e2e_p50_us": 399.708,
+        "e2e_p95_us": 554.875,
+        "e2e_p99_us": 773.8751000000038,
+        "throughput_pts_s": 2276.3515892885075
+      },
+      "cpp_single_point": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.872466355396869,
+          "auprc": 0.3169770708105151,
+          "f1": 0.3181818181818182
+        },
+        "wall_ms": 169.115458,
+        "train_total_ms": 86.95722,
+        "infer_total_ms": 81.115541,
+        "train_mean_us": 47.491654833424356,
+        "infer_mean_us": 44.301223921354456,
+        "e2e_mean_us": 91.79287875477881,
+        "e2e_p50_us": 75.292,
+        "e2e_p95_us": 120.792,
+        "e2e_p99_us": 276.56250000000006,
+        "throughput_pts_s": 10826.92275238376
+      },
+      "cpp_fused": {
+        "n_points": 1831,
+        "accuracy": {
+          "auroc": 0.872466355396869,
+          "auprc": 0.3169770708105151,
+          "f1": 0.3181818181818182
+        },
+        "wall_ms": 108.31,
+        "e2e_mean_us": 59.15346805024577,
+        "throughput_pts_s": 16905.17957713969
+      },
+      "speedup_single_point": 4.756261204697208,
+      "speedup_fused": 7.426436081617579,
+      "auroc_delta": 0.007144328481186624
+    },
+    {
+      "dataset": "kddcup99_http_15k",
+      "dataset_desc": "KDD Cup 99 HTTP Intrusion (15,000 connections, 3 feats, 568 attacks)",
+      "model": "LODA",
+      "python": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.8903857161120827,
+          "auprc": 0.20655417318913005,
+          "f1": 0.2413223140495868
+        },
+        "wall_ms": 647.764333,
+        "train_total_ms": 387.110483,
+        "infer_total_ms": 254.835084,
+        "train_mean_us": 25.807365533333332,
+        "infer_mean_us": 16.9890056,
+        "e2e_mean_us": 42.79637113333333,
+        "e2e_p50_us": 41.792,
+        "e2e_p95_us": 59.29819999999991,
+        "e2e_p99_us": 202.12709000000007,
+        "throughput_pts_s": 23156.56981379368
+      },
+      "cpp_single_point": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9368862060249523,
+          "auprc": 0.27106730793582057,
+          "f1": 0.30244755244755245
+        },
+        "wall_ms": 63.568833,
+        "train_total_ms": 25.040951,
+        "infer_total_ms": 33.188274,
+        "train_mean_us": 1.6693967333333333,
+        "infer_mean_us": 2.2125516,
+        "e2e_mean_us": 3.8819483333333333,
+        "e2e_p50_us": 3.791,
+        "e2e_p95_us": 4.25204999999997,
+        "e2e_p99_us": 6.125,
+        "throughput_pts_s": 235964.6904324954
+      },
+      "cpp_fused": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9368862060249523,
+          "auprc": 0.27106730793582057,
+          "f1": 0.30244755244755245
+        },
+        "wall_ms": 10.857125,
+        "e2e_mean_us": 0.7238083333333334,
+        "throughput_pts_s": 1381581.2197059535
+      },
+      "speedup_single_point": 10.18996735397046,
+      "speedup_fused": 59.662602484543555,
+      "auroc_delta": 0.04650048991286959
+    },
+    {
+      "dataset": "kddcup99_http_15k",
+      "dataset_desc": "KDD Cup 99 HTTP Intrusion (15,000 connections, 3 feats, 568 attacks)",
+      "model": "HalfSpaceTrees",
+      "python": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.992733040426595,
+          "auprc": 0.6617040528451487,
+          "f1": 0.8154657293497364
+        },
+        "wall_ms": 224.3645,
+        "train_total_ms": 109.078841,
+        "infer_total_ms": 109.94924,
+        "train_mean_us": 7.271922733333334,
+        "infer_mean_us": 7.329949333333333,
+        "e2e_mean_us": 14.601872066666667,
+        "e2e_p50_us": 14.0,
+        "e2e_p95_us": 15.792,
+        "e2e_p99_us": 27.75041000000001,
+        "throughput_pts_s": 66855.4963017768
+      },
+      "cpp_single_point": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.992759634302489,
+          "auprc": 0.6636033293790076,
+          "f1": 0.8219895287958116
+        },
+        "wall_ms": 119.084709,
+        "train_total_ms": 57.899284,
+        "infer_total_ms": 55.460152,
+        "train_mean_us": 3.859952266666667,
+        "infer_mean_us": 3.6973434666666667,
+        "e2e_mean_us": 7.5572957333333335,
+        "e2e_p50_us": 7.083,
+        "e2e_p95_us": 7.75,
+        "e2e_p99_us": 15.126670000000036,
+        "throughput_pts_s": 125960.75622101911
+      },
+      "cpp_fused": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.992759634302489,
+          "auprc": 0.6636033293790076,
+          "f1": 0.8219895287958116
+        },
+        "wall_ms": 46.781125,
+        "e2e_mean_us": 3.1187416666666667,
+        "throughput_pts_s": 320642.1393243536
+      },
+      "speedup_single_point": 1.8840748059433894,
+      "speedup_fused": 4.796047551229261,
+      "auroc_delta": 2.659387589398765e-05
+    },
+    {
+      "dataset": "kddcup99_http_15k",
+      "dataset_desc": "KDD Cup 99 HTTP Intrusion (15,000 connections, 3 feats, 568 attacks)",
+      "model": "RSHash",
+      "python": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9905111098966304,
+          "auprc": 0.606350940774781,
+          "f1": 0.7464788732394366
+        },
+        "wall_ms": 4321.147167,
+        "train_total_ms": 2089.055572,
+        "infer_total_ms": 2224.822933,
+        "train_mean_us": 139.27037146666666,
+        "infer_mean_us": 148.32152886666665,
+        "e2e_mean_us": 287.59190033333334,
+        "e2e_p50_us": 275.5,
+        "e2e_p95_us": 339.33605,
+        "e2e_p99_us": 401.50125,
+        "throughput_pts_s": 3471.300425626073
+      },
+      "cpp_single_point": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9911681494175697,
+          "auprc": 0.6208351544471893,
+          "f1": 0.7623239436619719
+        },
+        "wall_ms": 196.864333,
+        "train_total_ms": 88.829704,
+        "infer_total_ms": 102.404033,
+        "train_mean_us": 5.921980266666666,
+        "infer_mean_us": 6.826935533333334,
+        "e2e_mean_us": 12.7489158,
+        "e2e_p50_us": 12.333,
+        "e2e_p95_us": 14.833,
+        "e2e_p99_us": 21.46025000000003,
+        "throughput_pts_s": 76194.60453509372
+      },
+      "cpp_fused": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9911681494175697,
+          "auprc": 0.6208351544471893,
+          "f1": 0.7623239436619719
+        },
+        "wall_ms": 99.552916,
+        "e2e_mean_us": 6.6368610666666665,
+        "throughput_pts_s": 150673.6377264931
+      },
+      "speedup_single_point": 21.94987330183371,
+      "speedup_fused": 43.40553085356134,
+      "auroc_delta": 0.0006570395209393176
+    },
+    {
+      "dataset": "kddcup99_http_15k",
+      "dataset_desc": "KDD Cup 99 HTTP Intrusion (15,000 connections, 3 feats, 568 attacks)",
+      "model": "EXPoSE",
+      "python": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9941828946238406,
+          "auprc": 0.6979134710207306,
+          "f1": 0.8485915492957746
+        },
+        "wall_ms": 403.884792,
+        "train_total_ms": 199.402318,
+        "infer_total_ms": 198.879354,
+        "train_mean_us": 13.293487866666666,
+        "infer_mean_us": 13.2586236,
+        "e2e_mean_us": 26.552111466666666,
+        "e2e_p50_us": 25.458,
+        "e2e_p95_us": 30.541,
+        "e2e_p99_us": 46.916,
+        "throughput_pts_s": 37139.30382404693
+      },
+      "cpp_single_point": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9941717935105088,
+          "auprc": 0.6976295574912728,
+          "f1": 0.8503521126760564
+        },
+        "wall_ms": 106.757625,
+        "train_total_ms": 49.092967,
+        "infer_total_ms": 51.281712,
+        "train_mean_us": 3.272864466666667,
+        "infer_mean_us": 3.4187808,
+        "e2e_mean_us": 6.691645266666667,
+        "e2e_p50_us": 6.042,
+        "e2e_p95_us": 6.417,
+        "e2e_p99_us": 24.66741000000001,
+        "throughput_pts_s": 140505.18639769292
+      },
+      "cpp_fused": {
+        "n_points": 15000,
+        "accuracy": {
+          "auroc": 0.9941717935105088,
+          "auprc": 0.6976295574912728,
+          "f1": 0.8503521126760564
+        },
+        "wall_ms": 27.428792,
+        "e2e_mean_us": 1.8285861333333333,
+        "throughput_pts_s": 546870.6022489069
+      },
+      "speedup_single_point": 3.783193865543562,
+      "speedup_fused": 14.724847962680967,
+      "auroc_delta": -1.1101113331801749e-05
+    }
+  ],
+  "bonus_full_kaggle_creditcard_284k_loda": {
+    "n_points": 284807,
+    "accuracy": {
+      "auroc": 0.9528162468371777,
+      "auprc": 0.35406100544050967,
+      "f1": 0.42886178861788615
+    },
+    "wall_ms": 282.097584,
+    "e2e_mean_us": 0.9904868349443657,
+    "throughput_pts_s": 1009604.5345783606
+  }
+}

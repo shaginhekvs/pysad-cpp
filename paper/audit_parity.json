@@ -1,0 +1,51 @@
+{
+  "html_path": "paper/index.html",
+  "html_sha256": "8623f0a68b957d8e73f6bf45508b790d3442f86989b0c187eee51f512d84de7c",
+  "checked_numbers": {
+    "172.0": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "45.04": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "32.62": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "29.90": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "22.03": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "3.36": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "6.15": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "5.16": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "91.61": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "86.50": {
+      "in_tex": true,
+      "in_html": true
+    },
+    "105/105": {
+      "in_tex": true,
+      "in_html": true
+    }
+  },
+  "all_match": true
+}

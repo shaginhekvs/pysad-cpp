@@ -1,0 +1,16 @@
+{
+  "id": "shaginhekvs/pysad-cpp-streaming-credit-card-fraud-benchmark",
+  "title": "PySAD-C++ Streaming Credit Card Fraud Benchmark",
+  "code_file": "pysad_cpp_kaggle_creditcard_benchmark.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "mlg-ulb/creditcardfraud"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

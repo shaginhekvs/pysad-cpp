@@ -1,0 +1,62 @@
+name: pysad-cpp CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  cpp-sanitizers-and-coverage:
+    name: C++20 Sanitizers & LLVM Coverage (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & Test Release + ASan/UBSan + TSan
+        shell: bash
+        run: |
+          cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DSAD_BUILD_TESTS=ON -DSAD_BUILD_PYTHON=OFF
+          cmake --build build-release
+          ctest --test-dir build-release --output-on-failure
+
+          cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSAD_ENABLE_ASAN_UBSAN=ON -DSAD_BUILD_TESTS=ON -DSAD_BUILD_PYTHON=OFF
+          cmake --build build-asan
+          ctest --test-dir build-asan --output-on-failure
+
+          cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSAD_ENABLE_TSAN=ON -DSAD_BUILD_TESTS=ON -DSAD_BUILD_PYTHON=OFF
+          cmake --build build-tsan
+          ctest --test-dir build-tsan --output-on-failure
+
+  python-parity-and-wheels:
+    name: Python Parity & Wheels (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build & Test Drop-In PySAD Parity
+        run: |
+          python -m pip install -U pip scikit-build-core nanobind cmake ninja pytest numpy scipy scikit-learn "pysad[kernels]"
+          python -m pip install --no-build-isolation -e .
+          pytest -v tests/python
+
+  apple-silicon-metal-self-hosted:
+    name: Apple Silicon Live Metal GPU & Coverage
+    runs-on: [self-hosted, macOS, ARM64]
+    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'run-metal')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Live Metal GPU Crossover & Coverage
+        run: |
+          cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DSAD_BUILD_TESTS=ON -DSAD_BUILD_PYTHON=OFF
+          cmake --build build-release --target bench_native
+          ./build-release/bench_native --slice5
+          ./scripts/run_coverage.sh

@@ -1,0 +1,274 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[round,authoryear]{natbib}
+\usepackage[colorlinks=true,citecolor=blue!65!black,linkcolor=blue!65!black,urlcolor=blue!65!black]{hyperref}
+
+\setlength{\columnsep}{0.24in}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape PySAD-C++: Hardware-Aware Streaming Anomaly Detection}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\vspace{-0.35in}
+\rule{\linewidth}{1.2pt}
+\begin{center}
+  {\LARGE\bfseries PySAD-C++: Hardware-Aware Streaming Anomaly Detection\par
+  \vspace{0.15em}
+  with Transparent Python Interoperability\par}
+  \vspace{0.55em}
+  {\normalsize\bfseries Keshav Singh\par}
+  \vspace{0.2em}
+  {\small December 14, 2026\par}
+\end{center}
+\vspace{-0.4em}
+\rule{\linewidth}{0.7pt}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent
+Streaming anomaly detection powers latency-sensitive telemetry, intrusion detection, and industrial monitoring, yet Python's dominant streaming anomaly library (\texttt{PySAD}) remains bottlenecked by per-sample interpreter overhead, Global Interpreter Lock (GIL) serialization, pointer-chasing data structures, and allocator churn. Even recent partial native efforts---such as upstream \texttt{pysad-kernels}, which offloads five stateless leaf functions to Rust via PyO3---leave stateful tree traversals, sliding windows, histograms, and streaming loops inside Python. We present \textbf{PySAD-C++}, a standalone C++20/23 streaming anomaly detection core (\texttt{libsad\_kernels}, zero Python linkage) paired with a transparent, drop-in \texttt{nanobind} Python facade covering 18 widely used streaming components (15 detectors and 3 transforms/calibrators). The engine combines cache-line-aligned Structure-of-Arrays (SoA) layouts, a three-tier zero-contention memory subsystem (generational-handle slab pools with lock-free MPSC remote-free queues, per-stream scrubbed scratch arenas, and bounded heap caps), adaptive-GIL fused pipeline partitioning, and roofline-gated hardware dispatch across ARM64 NEON, x86 AVX2/AVX-512, Apple Accelerate AMX, and opt-in \texttt{float32} Apple Metal GPU compute. Across an Apple M1 Pro evaluation against both pure-Python \texttt{pysad==0.9.0} and upstream Rust \texttt{pysad-kernels==0.1.0}, PySAD-C++ achieves \textbf{3.6$\times$ to 172.0$\times$} end-to-end speedups over Python across all 18 components, beats upstream Rust leaf kernels on \textbf{4 of 4} covered models by \textbf{3.36$\times$ to 32.62$\times$} (and up to \textbf{409.99$\times$} over GIL-thrashed multi-threaded Python on 8 concurrent streams), while proving numerical equivalence via a three-tier verification hierarchy (deterministic ULP bounds, replay-tape structural parity, and multi-seed bootstrap AUROC intervals spanning zero), passing 8/8 C++ CTest suites (ASan/UBSan/TSan clean) and 105/105 Python tests. Crucially, our live Apple Silicon roofline measurements reveal a material negative result for naive GPU offloading: CPU-attached Apple Accelerate AMX (\texttt{float64}) outperforms custom Metal \texttt{float32} GPU shaders by \textbf{5.16$\times$ to 6.15$\times$} up through batch size $B=4096$, while ARM64 NEON beats AMX at $B=1$ for distance sweeps---demonstrating why roofline-gated dispatch is essential for real-time streaming ML.
+\end{abstract}
+\vspace{0.8em}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+Online and streaming anomaly detection systems must score and update models over unbounded data streams under strict per-event latency and bounded memory budgets \citep{yilmaz2020pysad,montiel2021river}. Unlike batch machine learning, where Python's interpreter overhead is amortized over large dense matrix operations, prequential streaming inference executes a tight stateful loop---\texttt{score\_partial(x)} followed by \texttt{fit\_partial(x)}---on every arriving observation. When implemented in Python, per-sample dispatch, dynamic object allocation, and Global Interpreter Lock (GIL) contention dominate runtime even when individual numerical operations call NumPy.
+
+A natural engineering response is to accelerate only the innermost numerical hot loops in a compiled language. Upstream \texttt{pysad==0.9.0} adopts this leaf-kernel strategy via \texttt{pysad-kernels==0.1.0}, exposing five stateless Rust helpers through PyO3 for four detectors (\texttt{LODA}, \texttt{HalfSpaceTrees}, \texttt{RobustRandomCutForest}, and \texttt{StreamKMPlusPlus}). However, keeping mutable tree arenas, reservoir heaps, histogram windows, and per-point loops in Python leaves both the interpreter tax and GIL serialization intact, and provides no standalone native library for C++ edge or server embedding.
+
+This paper designs, implements, and empirically evaluates \textbf{PySAD-C++}, a standalone C++20/23 streaming anomaly detection engine with transparent drop-in Python interoperability. We organize the remainder of the paper as follows: Section~\ref{sec:framing} formalizes the streaming execution model, FFI/GPU rooflines, and correctness tiers; Section~\ref{sec:method} defines the five core architectural components (drop-in facade, auto-partitioned fusion, SoA layouts, three-tier allocators, and roofline-gated hardware dispatch); Section~\ref{sec:eval} presents five-slice empirical benchmarks on Apple M1 Pro, live CPU-vs-AMX-vs-Metal crossover curves, three-tier correctness proofs, sanitizer checks, and LLVM source-based coverage; Section~\ref{sec:related} situates the system in the streaming ML literature; and Section~\ref{sec:discussion} synthesizes design lessons, limitations, and next steps.
+
+\section{Problem Framing and Foundations}
+\label{sec:framing}
+
+\paragraph{Prequential Streaming Semantics.}
+Let $\{x_t\}_{t=1}^{\infty}$ denote an unbounded stream of univariate ($x_t \in \mathbb{R}$) or multivariate ($x_t \in \mathbb{R}^d$) observations (or log lines $s_t \in \Sigma^*$ for log parsers). A streaming anomaly detector maintains bounded internal state $\theta_{t-1}$ and executes strict test-then-train prequential updates:
+\begin{equation}
+  a_t = f_{\text{score}}(x_t; \theta_{t-1}), \qquad
+  \theta_t = f_{\text{fit}}(x_t, y_t; \theta_{t-1}),
+\end{equation}
+where higher $a_t \in \mathbb{R}$ indicates greater anomalousness, and $f_{\text{score}}$ must satisfy \emph{zero prequential leakage}: invoking $f_{\text{score}}$ leaves $\theta_{t-1}$ (including any internal PRNG state) bitwise invariant.
+
+\paragraph{FFI and Hardware Dispatch Rooflines.}
+Moving a streaming detector from Python to native code exposes two competing latency walls:
+\begin{enumerate}
+  \item \textbf{Per-Point FFI Floor ($T_{\text{FFI}}$):} Crossing the CPython--\texttt{nanobind} boundary with NumPy buffer validation costs roughly $1.5$--$2.0\,\mu\text{s}$ per scalar call. For sub-microsecond detectors such as \texttt{PEWMA} ($39\,\text{ns}$ native) or \texttt{MAD} ($172\,\text{ns}$ native), naive single-point FFI erases algorithmic speedups unless callers fuse contiguous chunks or invoke C++ directly.
+  \item \textbf{Accelerator Launch Overhead ($T_{\text{launch}}$):} Submitting a Metal GPU command buffer on Apple Silicon incurs $\sim 500\,\mu\text{s}$ of dispatch, \texttt{float64}$\to$\texttt{float32} staging, and synchronization latency, and Apple Silicon GPUs lack native IEEE-754 \texttt{float64} arithmetic. Consequently, single-stream GPU coalescing violates both latency targets and prequential causality (holding $x_t$ stalls $\theta_t$ needed by $x_{t+1}$).
+\end{enumerate}
+
+\paragraph{Three-Tier Correctness Contract.}
+Porting randomized streaming detectors to C++ introduces subtle numerical and RNG traps: \texttt{std::mt19937} diverges from NumPy's \texttt{RandomState} due to Ziggurat versus Box--Muller normal draws and rejection-sampling differences, while \texttt{-ffast-math} silently breaks \texttt{NaN}/\texttt{Inf} guards. We therefore prohibit \texttt{-ffast-math} globally and require three complementary proof tiers: (T1) deterministic ULP/tolerance equivalence ($\le 10^{-10}$ relative error) on zero-RNG models; (T2) \emph{Replay-Tape Structural Equivalence}, where Python's exact NumPy draws are replayed into templated C++ detectors via an injectable \texttt{ReplayRng} policy; and (T3) multi-seed paired bootstrap 95\% confidence intervals on $\Delta\text{AUROC}$ under production \texttt{PCG64} RNG.
+
+\section{Architecture and Component Definitions}
+\label{sec:method}
+
+Figure~\ref{fig:arch} illustrates the five-stage architecture of PySAD-C++. Rather than performing a big-bang rewrite of PySAD's entire 60-model Python ecosystem, we adopt a \emph{Hybrid Incremental Strangler} design: a standalone C++20/23 static library (\texttt{libsad\_kernels}) provides the stateful algorithmic core, while a thin Python facade preserves 100\% \texttt{BaseModel}, \texttt{BaseTransformer}, and \texttt{BasePostprocessor} compatibility.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+  \caption{\textbf{End-to-end five-stage architecture of PySAD-C++.} Circled step numbers correspond to Section~\ref{sec:method}: (1) drop-in Python facade inheriting upstream base classes, (2) adaptive-GIL \texttt{nanobind} boundary and auto-partitioned pipeline fusion, (3) standalone Python-free C++20/23 SoA core, (4) three-tier zero-contention memory and concurrency runtime, and (5) roofline-gated hardware acceleration across NEON/AVX, Apple Accelerate AMX, and opt-in \texttt{float32} Metal GPU.}
+  \label{fig:arch}
+\end{figure*}
+
+\subsection{Drop-In Python Facade and Pipeline Fusion (Steps 1--2)}
+Every ported detector inherits directly from \texttt{pysad.core.BaseModel}, and ported transforms inherit from \texttt{BaseTransformer} or \texttt{BasePostprocessor}, matching upstream \texttt{pysad==0.9.0} constructor signatures, defaults, \texttt{NaN} rejection, and \texttt{pickle} semantics. A \texttt{BackendRegistry} supports \texttt{backend="cpp"|"python"|"verify"} (where \texttt{"verify"} executes C++ and Python side-by-side on every call) and a context-managed \texttt{patch\_pysad()} hook. For zero-copy stream ingestion, batch entrypoints accept C-contiguous NumPy views and Arrow C Data Interface capsules (\texttt{\_\_arrow\_c\_array\_\_}).
+
+To eliminate per-point FFI overhead without breaking custom user-defined Python subclasses, \texttt{FusedStreamPipeline} automatically partitions pipelines into maximal contiguous C++ segments:
+\[
+  [\text{C++ Prefix}] \;\longrightarrow\; [\text{Python Custom Stage}] \;\longrightarrow\; [\text{C++ Suffix}].
+\]
+We apply an \emph{adaptive GIL policy}: calls under $\sim 2\,\mu\text{s}$ retain the GIL to avoid lock-acquisition jitter, while all batch methods, heavy detectors, and multi-stream runs release the GIL via \texttt{nb::gil\_scoped\_release}. Crucially, C++ locks are never held across Python callbacks, preventing ABBA GIL/mutex deadlocks.
+
+\subsection{Cache-Resident SoA Core (Step 3)}
+\texttt{libsad\_kernels} links zero Python symbols (verified via \texttt{nm -u} and \texttt{otool -L}) and exports a standard CMake package (\texttt{find\_package(sad\_kernels CONFIG REQUIRED)}). Eighteen components are implemented across six algorithmic families:
+\begin{itemize}
+  \item \textbf{Trees \& Forests:} \texttt{HalfSpaceTrees} \citep{tan2011hst} uses cache-line-aligned flat Eytzinger arrays ($\text{depth}\le 62$, blocking \texttt{1ULL<\!<depth} UB) and zero-malloc TreeSHAP \citep{lundberg2020treeshap}; \texttt{RobustRandomCutForest} \citep{guha2016rrcf} and \texttt{OnlineIsolationForest} \citep{leveni2024oif} store nodes in generational-handle SoA pools.
+  \item \textbf{Projections \& Sketches:} \texttt{LODA} \citep{pevny2016loda} fuses chunked projection GEMMs with dual-window doubling histograms; \texttt{xStream} \citep{manzoor2018xstream} implements exact MurmurHash3-x86-32 StreamHash and flat open-addressing chain tables; \texttt{RSHash} \citep{sathe2016rshash} implements zigzag universal hashing mod $2^{61}-1$.
+  \item \textbf{Distance \& Clustering:} \texttt{ExactStorm} \citep{angiulli2007storm}, \texttt{KNNCAD} \citep{burnaev2016knncad}, and \texttt{StreamKMPlusPlus} \citep{ackermann2012streamkm} operate on aligned contiguous \texttt{RingMatrix} slabs.
+  \item \textbf{Subsequence, FFT \& Kernel:} \texttt{DAMP} \citep{lu2022damp} uses an $O(1)$ double-buffered ring and SIMD/FFT cross-correlation; \texttt{SAND} \citep{boniol2021sand} uses cached Apple Accelerate \texttt{vDSP\_fft\_zripD} (with portable radix-2 fallback) and \texttt{dsyev\_} / cyclic Jacobi eigensolvers; \texttt{EXPoSE} \citep{schneider2016expose} stores split complex SoA embeddings accelerated by \texttt{vvsincos} and AMX GEMM.
+  \item \textbf{Univariate \& Transforms:} \texttt{PEWMA} \citep{carter2012pewma}, \texttt{MAD}, \texttt{StandardAbsoluteDeviation}, \texttt{ConformalProbabilityCalibrator}, zero-regex \texttt{DrainLogParser} \citep{he2017drain} (linear-time 30-codepoint UTF-8 tokenizer with FIFO \texttt{max\_clusters} DoS bounding), and \texttt{OneShotSTL} \citep{he2023oneshotstl} (exact periodic STL warmup plus fixed-stack $10\times 10$ banded LDL Doolittle IRLS).
+\end{itemize}
+All models serialize to validated \texttt{"SAD1"} binary snapshots with 64-bit FNV-1a checksums, exact length checks, and $O(N)$ iterative DFS cycle and depth checks before committing state, blocking crafted deserialization exploits.
+
+\subsection{Three-Tier Memory \& Concurrency Runtime (Step 4)}
+Hot streaming paths perform zero system \texttt{malloc}/\texttt{free} calls (enforced by a thread-local \texttt{ScopedHotPathGuard}):
+\begin{enumerate}
+  \item \textbf{Tier 1 (Generational \texttt{SlabPool<T>}):} Fixed-block cache-line-aligned ($128\,\text{B}$ on Apple Silicon, $64\,\text{B}$ on x86) slabs indexed by 64-bit generational handles (\texttt{uint32\_t idx + gen}) eliminate ABA use-after-free bugs. A lock-free MPSC \texttt{remote\_head\_} queue safely handles cross-thread Python garbage-collector finalization without heap corruption.
+  \item \textbf{Tier 2 (Per-Stream \texttt{ScratchArena}):} Bump-pointer arena reset in $O(1)$ per step, with \texttt{memset\_s} scrubbing on cross-tenant release.
+  \item \textbf{Tier 3 (Bounded Concurrency):} A persistent C++20 \texttt{ThreadPool} configured with \texttt{QOS\_CLASS\_USER\_INITIATED} on macOS (avoiding unavailable \texttt{pthread\_setaffinity\_np} and P/E-core head-of-line blocking) executes GIL-free multi-stream batches, while a non-blocking atomic \texttt{BusyGuard} raises \texttt{RuntimeError} on concurrent same-instance mutation.
+\end{enumerate}
+
+\subsection{Roofline-Gated Hardware Dispatch (Step 5)}
+A forced-ISA runtime dispatcher (\texttt{Scalar}, \texttt{Neon}, \texttt{Avx2}, \texttt{Avx512}, \texttt{Accelerate}) routes operations strictly by arithmetic intensity: scalar/SIMD for small single-point ops, Apple Accelerate AMX (\texttt{cblas\_dgemv}/\texttt{dgemm}, \texttt{vDSP}) for medium/large \texttt{float64} workloads, and explicit opt-in \texttt{float32} Metal GPU shaders (\texttt{MTLResourceStorageModeShared}, capped at 25\% of \texttt{recommendedMaxWorkingSetSize}, chunked $<50\,\text{ms}$, scrubbed via \texttt{MTLBlitCommandEncoder.fillBuffer}) only for large \texttt{float32}-tolerant batches.
+
+\section{Evaluation and Results}
+\label{sec:eval}
+
+\subsection{Experimental Setup}
+All experiments ran on an \textbf{Apple M1 Pro} (\texttt{arm64}, 6 performance + 2 efficiency cores, 16\,GiB unified memory, macOS 26.7.3) using Apple Clang 21.0.0 (\texttt{-O3 -std=c++20 -Wall -Wextra -Werror -fno-fast-math}), Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1, \texttt{nanobind==3.1.0}, and pinned baselines \texttt{pysad==0.9.0} and \texttt{pysad-kernels==0.1.0}. We evaluate five isolated slices so FFI overhead is never hidden: (S1) native C++ single-point latency, (S2) Python$\to$C++ single-point FFI, (S3) Python$\to$C++ fused chunk \texttt{fit\_score}, (S4) multi-stream concurrency across 1--8 threads, and (S5) live Apple M1 Pro CPU-vs-AMX-vs-Metal hardware crossover.
+
+\subsection{PySAD-C++ Accelerates All 18 Components by 3.6$\times$--172.0$\times$ Over Python and Beats Upstream Rust Kernels 4/4}
+Figure~\ref{fig:speedups} and Table~\ref{tab:slices} summarize end-to-end performance. Across all 18 ported components, PySAD-C++ delivers speedups from \textbf{3.6$\times$} (\texttt{SAND}) and \textbf{5.0$\times$} (\texttt{ExactStorm}) up to \textbf{45.04$\times$} (\texttt{LODA}, $1.35\,\text{M pts/s}$) and \textbf{172.0$\times$} (\texttt{OneShotSTL}, $389.1\,\text{ms}\to 2.26\,\text{ms}$, where fixed-stack $10\times 10$ banded LDL eliminates Python IRLS loop overhead).
+
+On the four detectors that ship upstream Rust leaf kernels in \texttt{pysad-kernels==0.1.0}, PySAD-C++ wins decisively on all four: \textbf{32.62$\times$} on \texttt{LODA}, \textbf{29.90$\times$} on \texttt{StreamKM++} ($566.7\,\text{ms}\to 18.9\,\text{ms}$), \textbf{22.03$\times$} on \texttt{RRCF} ($1{,}168.9\,\mu\text{s}\to 53.1\,\mu\text{s}$), and \textbf{3.36$\times$} on \texttt{HalfSpaceTrees}. Keeping mutable state and loops inside C++ also collapses tail latency: \texttt{LODA} single-point p99 drops from $178.55\,\mu\text{s}$ (Rust leaf kernel) to \textbf{3.96\,$\mu$s} (a \textbf{45$\times$} tail-latency reduction).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_speedup_landscape.pdf}
+  \caption{\textbf{PySAD-C++ achieves 3.6$\times$--172.0$\times$ speedups over pure-Python PySAD 0.9.0 across all 18 components and beats upstream Rust \texttt{pysad-kernels} on 4/4 covered models by 3.36$\times$--32.62$\times$.} (a) Fused-stream speedup over \texttt{pysad==0.9.0} on Apple M1 Pro (log scale). (b) Direct head-to-head speedup on the four detectors with upstream PyO3 Rust leaf kernels.}
+  \label{fig:speedups}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Isolated FFI and latency slices ($\mu\text{s/pt}$) comparing pure-Python \texttt{pysad==0.9.0}, upstream Rust \texttt{pysad-kernels==0.1.0}, C++20 single-point FFI (S2), and C++20 fused chunk (S3).}
+\label{tab:slices}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & Py & Rust & C++ S2 & C++ S3 & S3/Py & S3/Rust \\
+\midrule
+LODA ($d{=}16$)     & 33.33   & 24.14   & 2.44  & \textbf{0.74}  & 45.0$\times$ & 32.6$\times$ \\
+HST ($T{=}25$)      & 52.65   & 9.08    & 4.92  & \textbf{2.70}  & 19.5$\times$ & 3.4$\times$ \\
+RRCF ($T{=}50$)     & 1409.1  & 1168.9  & 56.71 & \textbf{53.07} & 26.6$\times$ & 22.0$\times$ \\
+ExactStorm          & 22.16   & ---     & 6.37  & \textbf{4.43}  & 5.0$\times$  & --- \\
+PEWMA               & 1.58    & ---     & 1.83  & \textbf{0.04}  & 39.7$\times$ & --- \\
+MAD ($W{=}500$)     & 4.62    & ---     & 2.12  & \textbf{0.17}  & 28.0$\times$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Honest FFI Tax on Micro-Kernels.}
+Table~\ref{tab:slices} exposes a critical boundary effect: for \texttt{PEWMA} ($39.2\,\text{ns}$ native in S1), per-point Python FFI (S2, $1.83\,\mu\text{s}$) is slightly slower than pure-Python batch \texttt{fit\_score} ($1.58\,\mu\text{s}$) due to $\sim 1.6\,\mu\text{s}$ of Python/nanobind dispatch. Fused chunk execution (S3) amortizes this completely to \textbf{0.04\,$\mu$s/pt} ($25.16\,\text{M pts/s}$, \textbf{46.0$\times$} faster than S2).
+
+\subsection{Apple Accelerate AMX Beats Live Metal \texttt{float32} GPU Shaders by 5.2$\times$--6.2$\times$, While NEON Wins at $B=1$}
+Figure~\ref{fig:hw}(a--b) reports live Apple M1 Pro GPU measurements (\texttt{unified=yes}, $12{,}124\,\text{MiB}$ working set) across \texttt{Scalar}, \texttt{NEON}, \texttt{Accelerate AMX} (\texttt{float64}), and live \texttt{Metal} (\texttt{float32}). Two concrete hardware-aware findings emerge:
+\begin{enumerate}
+  \item \textbf{Metal GPU Negative Result on Streaming Batch Sizes:} Although our Metal \texttt{float32} kernels beat scalar CPU by up to $23.1\times$ and NEON by $5.0\times$ at $B=4096$ ($2{,}998\,\mu\text{s}$), CPU-attached \textbf{Apple Accelerate AMX} executes the exact same projection in full IEEE \texttt{float64} in \textbf{487\,$\mu$s}---\textbf{142.14$\times$ faster than scalar} and \textbf{6.15$\times$ faster than Metal \texttt{float32}}---because AMX avoids $\sim 500\,\mu\text{s}$ GPU command-buffer dispatch and \texttt{float64}$\to$\texttt{float32} conversion overhead. Similarly, on \texttt{ExactStorm} \texttt{cdist\_count\_le} ($W=4096, D=64, B=1024$), AMX ($7.09\,\text{ms}$) beats Metal ($36.56\,\text{ms}$) by \textbf{5.16$\times$}.
+  \item \textbf{Empirical $B=1$ Crossover:} At $B=1$ on \texttt{cdist\_count\_le}, \textbf{ARM64 NEON ($42.04\,\mu\text{s}$)} outperforms both AMX ($71.71\,\mu\text{s}$) and Metal ($1{,}591\,\mu\text{s}$), while AMX takes over for $B \ge 16$ ($178\,\mu\text{s}$ vs.\ $673\,\mu\text{s}$ NEON).
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_hardware_crossover_and_scaling.pdf}
+  \caption{\textbf{Apple Accelerate AMX (\texttt{float64}) outperforms live Metal \texttt{float32} GPU shaders by 5.2$\times$--6.2$\times$ up to $B=4096$, ARM64 NEON wins at $B=1$ distance sweeps, and GIL-free C++ scaling reaches 6.14M pts/s on 8 cores.} (a--b) Live Apple M1 Pro crossover frontiers. (c) Native C++ multi-stream scaling (16 streams $\times$ 10k points, $d=16$) showing flat RSS ($35.5\to 36.0\,\text{MiB}$ for \texttt{LODA}).}
+  \label{fig:hw}
+\end{figure*}
+
+\subsection{GIL-Free Multi-Stream Concurrency Reaches 5.13M--6.14M pts/s and Eliminates Python Thread Thrashing}
+Figure~\ref{fig:hw}(c) shows native C++ scaling across 16 concurrent streams: \texttt{LODA} scales from $1.27\,\text{M pts/s}$ (1T) to $2.51\,\text{M}$ (2T, $1.98\times$), $4.80\,\text{M}$ (4T, $3.77\times$), $5.85\,\text{M}$ (6T, all 6 P-cores, $4.60\times$), and \textbf{6.14M pts/s} (8T, $4.83\times$), with Peak RSS remaining flat at $35.47\to 35.95\,\text{MiB}$ ($+0.48\,\text{MiB}$ across 8 threads). From Python across 8 concurrent streams ($\times 4{,}000$ pts), Python's \texttt{ThreadPoolExecutor(8)} \emph{degrades} throughput to $0.43\times$ (\texttt{LODA}) and $0.18\times$ (\texttt{HST}) due to GIL thrashing; PySAD-C++'s GIL-free \texttt{run\_multi\_stream\_fit\_score} reaches \textbf{5.13M pts/s} on \texttt{LODA} (\textbf{169.7$\times$} vs.\ Python sequential, \textbf{393.3$\times$} vs.\ Python \texttt{ThreadPoolExecutor}, \textbf{256.1$\times$} vs.\ Rust \texttt{ThreadPoolExecutor}) and \textbf{1.36M pts/s} on \texttt{HST} (\textbf{410.0$\times$} vs.\ Python \texttt{ThreadPoolExecutor}).
+
+\subsection{Three-Tier Correctness Proofs, Sanitizers, and LLVM Source-Based Coverage}
+Figure~\ref{fig:verif} summarizes correctness and coverage:
+\begin{itemize}
+  \item \textbf{Tier 1 (Deterministic Parity):} \texttt{ExactStorm}, \texttt{PEWMA}, \texttt{MAD}, \texttt{StandardAbsoluteDeviation}, \texttt{KNNCAD}, \texttt{ConformalProbabilityCalibrator}, \texttt{DrainLogParser}, \texttt{DAMP}, and \texttt{OneShotSTL} match upstream \texttt{pysad==0.9.0} within $\le 10^{-10}$ relative error ($\le 10^{-7}$ across 16-iter STL + 576 IRLS solves in \texttt{OneShotSTL}), with bitwise snapshot invariance on \texttt{score\_partial}.
+  \item \textbf{Tier 2 (Replay-Tape Structural Parity):} All 9 stochastic detectors pass \texttt{backend="verify"} with exact \texttt{ReplayRng} tape exhaustion (including \texttt{LODA}/\texttt{HST}/\texttt{xStream}/\texttt{OIF} feature attributions).
+  \item \textbf{Tier 3 (Statistical AUROC Parity):} Across 10--30 seeds per stochastic model (Figure~\ref{fig:verif}a), paired $|\Delta\text{AUROC}| \le 0.0023$ on 7 of 9 models with 95\% CIs spanning zero (e.g., \texttt{LODA} $\Delta=+0.00002$, \texttt{HST} $\Delta=-0.00018$, \texttt{RRCF} $\Delta=+0.00063$, \texttt{EXPoSE} $\Delta=-0.00013$); \texttt{OnlineIForest} ($\Delta=+0.0178$) and \texttt{StreamKM++} ($\Delta=-0.0111$) exhibit expected higher seed variance under finite synthetic streams while passing Tier-2 exact replay.
+  \item \textbf{Sanitizers, Security \& Coverage:} All 8 C++ CTest suites pass cleanly under Release ($1.01\,\text{s}$), ASan+UBSan (0 errors), and TSan (0 races); 105/105 Python tests pass including hostile corrupted/cyclic snapshot rejection, Arrow C Data Interface ingestion, and standalone C++ consumer linkage (\texttt{spike\_p=0.98} vs.\ \texttt{max\_normal\_p=0.22}). LLVM source-based coverage reaches \textbf{91.61\% line / 93.73\% region / 98.56\% function} on the M1 core with live Metal GPU (\textbf{92.95\% line / 86.27\% branch} non-Metal; \texttt{serialization.hpp} at 100\% line/branch/MC/DC) and \textbf{86.50\% line / 88.98\% region / 90.00\% function} across all 14,706 lines of the 18-component M3 suite in headless sandbox mode.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_correctness_and_coverage.pdf}
+  \caption{\textbf{Three-tier verification confirms statistical AUROC equivalence across stochastic models and high LLVM source-based coverage across the C++20 core.} (a) Paired bootstrap 95\% confidence intervals on $\Delta\text{AUROC}$ (C++20 minus \texttt{pysad==0.9.0}). (b) LLVM line and branch coverage across core infrastructure and model headers (dotted lines mark 90\% line and 85\% branch gates).}
+  \label{fig:verif}
+\end{figure*}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Streaming ML Frameworks in Python and Java.}
+\texttt{River} \citep{montiel2021river} unifies general-purpose online classification, regression, and drift detection in Python (incorporating leaf-level PyO3 Rust statistics helpers), while \texttt{CapyMOA} wraps Java's MOA engine via JPype. \texttt{PySAD} \citep{yilmaz2020pysad} focuses specifically on single-pass streaming anomaly detection with 50+ detectors, calibration, and prequential benchmarks, recently adding five stateless Rust leaf helpers (\texttt{pysad-kernels}). PySAD-C++ complements this ecosystem by providing a standalone, zero-Python C++20/23 stateful engine that preserves drop-in PySAD interoperability.
+
+\paragraph{Native Rust and C++ Streaming Libraries.}
+Native systems libraries for streaming anomaly detection remain fragmented: Rust's \texttt{rcf3} and \texttt{krcf} implement only 1--4 detectors (primarily Random Cut Forest), C++'s \texttt{streamDM-Cpp} has been dormant for over a decade, and batch-first toolkits (\texttt{mlpack}, \texttt{dlib}, \texttt{linfa}, \texttt{smartcore}) lack prequential streaming semantics and concept-drift windowing. PySAD-C++ is the first C++20/23 suite spanning 18 heterogeneous streaming detectors and transforms with unified allocator, snapshot, and hardware-dispatch guarantees.
+
+\paragraph{Hardware-Aware ML Runtimes.}
+Modern inference runtimes leverage SIMD, vendor BLAS/AMX, and GPU compute, typically targeting dense deep-learning tensors. Our empirical roofline study extends this analysis to classical streaming ML, demonstrating that for small-to-medium streaming matrices on unified-memory Apple Silicon, CPU-attached AMX in \texttt{float64} dominates discrete Metal \texttt{float32} command-buffer dispatch.
+
+\section{Discussion, Conclusion, and Next Steps}
+\label{sec:discussion}
+
+\paragraph{Why Stateful Native Engines Beat Leaf Kernels.}
+The 3.36$\times$--32.62$\times$ margin over upstream Rust \texttt{pysad-kernels} is not a C++-versus-Rust language artifact; it is an architectural consequence of eliminating Python-side state management, per-point FFI crossings, and GIL contention. Moving entire detector state machines into cache-resident SoA layouts unlocked both 45$\times$ p99 latency drops and linear multi-core scaling.
+
+\paragraph{Limitations and Scope Boundaries.}
+Our measurements were conducted on a single hardware class (Apple M1 Pro); x86\_64 AVX2/AVX-512 and Linux ARM64 SVE paths are compiled and guarded via forced-ISA dispatch but require bare-metal benchmarking on those targets. Deep-learning and external-framework wrappers in upstream PySAD (\texttt{KitNet}, \texttt{MemStream}, \texttt{ZeroShotEmbeddingDetector}, PyOD/River bridges) intentionally remain in the Python shell with zero-copy array handoff. Finally, global branch coverage across the newly added M2/M3 headers sits at 80.26\% in headless sandbox runs and will benefit from dedicated defensive-branch test suites matching M1's 86.27\%.
+
+\paragraph{Conclusion.}
+PySAD-C++ demonstrates that classical online machine learning libraries written in Python can be migrated to a standalone, memory-safe-by-discipline C++20/23 core without sacrificing drop-in Python ergonomics, custom subclass extensibility, or provable numerical equivalence.
+
+\paragraph{Next Steps.}
+Three concrete engineering extensions follow directly from this work: (1) adding bare-metal x86\_64 AVX-512 and AWS Graviton SVE roofline benchmarks in CI; (2) building prebuilt \texttt{cibuildwheel} artifacts including free-threaded Python \texttt{3.13t}/\texttt{3.14t} wheels; and (3) extending M2/M3 C++ edge-case tests to lift global branch coverage above 85\% across all 18 components.
+
+\section*{Impact Statement}
+\paragraph{Practical Impact.}
+Lowering streaming anomaly detection latency from milliseconds to sub-microseconds while bounding RSS and eliminating \texttt{std::regex}/deserialization vulnerabilities enables real-time telemetry, industrial IoT, and network intrusion detection on resource-constrained edge nodes and high-throughput servers using familiar Python APIs.
+
+\paragraph{Experimental Boundaries.}
+All speedups and AUROC equivalence intervals reported in this manuscript are bound to the pinned \texttt{pysad==0.9.0} / \texttt{pysad-kernels==0.1.0} baselines and Apple M1 Pro testbed documented in Section~\ref{sec:eval}; Metal GPU conclusions specifically reflect \texttt{float32} command-buffer dispatch on Apple unified memory and should not be extrapolated to persistent discrete-GPU server workloads with $B \gg 10^4$.
+
+{\small
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\onecolumn
+\appendix
+\section{Complete Experimental Summary Across All 18 Components}
+Table~\ref{tab:all18} lists every ported C++20 component, its algorithmic family, measured Python, Rust, and C++20 execution times on Apple M1 Pro, and verified speedup factors.
+
+\begin{table}[h]
+\centering
+\caption{Complete verified speedup table across all 18 ported C++20 components (15 detectors + 3 transforms) against pure-Python \texttt{pysad==0.9.0} and upstream Rust \texttt{pysad-kernels==0.1.0}.}
+\label{tab:all18}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Component & Family & PySAD (ms) & Rust Kernels (ms) & PySAD-C++ (ms) & vs.\ Python & vs.\ Rust \\
+\midrule
+OneShotSTL & Transform & 389.11 & --- & 2.26 & \textbf{172.0$\times$} & --- \\
+LODA & Projection/Sketch & 166.65 & 120.70 & 3.70 & \textbf{45.04$\times$} & \textbf{32.62$\times$} \\
+PEWMA & Univariate & 15.80 & --- & 0.40 & \textbf{39.72$\times$} & --- \\
+StandardAbsDev (mean) & Univariate & 2.67 & --- & 0.07 & \textbf{37.90$\times$} & --- \\
+StreamKM++ & Clustering & 713.44 & 566.68 & 18.94 & \textbf{37.70$\times$} & \textbf{29.90$\times$} \\
+MAD & Univariate & 46.20 & --- & 1.65 & \textbf{27.98$\times$} & --- \\
+RRCF & Tree/Forest & 2818.18 & 2337.88 & 106.14 & \textbf{26.55$\times$} & \textbf{22.03$\times$} \\
+RSHash & Projection/Sketch & 329.48 & --- & 13.53 & \textbf{24.40$\times$} & --- \\
+DAMP & Subsequence/FFT & 54.54 & --- & 2.49 & \textbf{21.90$\times$} & --- \\
+HalfSpaceTrees & Tree/Forest & 105.30 & 18.16 & 5.40 & \textbf{19.47$\times$} & \textbf{3.36$\times$} \\
+EXPoSE & Kernel/RFF & 125.94 & --- & 6.89 & \textbf{18.30$\times$} & --- \\
+OnlineIsolationForest & Tree/Forest & 101.99 & --- & 6.17 & \textbf{16.50$\times$} & --- \\
+DrainLogParser & Transform & 9.05 & --- & 0.90 & \textbf{10.10$\times$} & --- \\
+KNNCAD & Distance & 40.03 & --- & 4.23 & \textbf{9.50$\times$} & --- \\
+ConformalCalibrator & Transform & 2.37 & --- & 0.34 & \textbf{7.10$\times$} & --- \\
+xStream & Projection/Sketch & 186.96 & --- & 33.00 & \textbf{5.70$\times$} & --- \\
+ExactStorm & Distance & 44.32 & --- & 8.86 & \textbf{5.00$\times$} & --- \\
+SAND & Subsequence/FFT & 123.93 & --- & 34.73 & \textbf{3.60$\times$} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

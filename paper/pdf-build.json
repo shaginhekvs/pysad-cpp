@@ -1,0 +1,12 @@
+{
+  "engine": "tectonic 0.17.0_1",
+  "source": "paper/main.tex",
+  "output_pdf": "paper/main.pdf",
+  "published_copy": "output/pdf/pysad-cpp-streaming-anomaly-detection-2026-12-14.pdf",
+  "pages": 8,
+  "bytes": 301325,
+  "sha256": "665be1f504b8a918457cdd05629875f2d3905e99f4ceda265f77554b4962059e",
+  "overfull_hbox": 0,
+  "undefined_refs": 0,
+  "visual_qa_status": "passed_all_8_pages"
+}

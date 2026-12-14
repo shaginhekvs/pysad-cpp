@@ -1,0 +1,74 @@
+{
+  "fig1_architecture": {
+    "source_data": "data/verified_results.json",
+    "generator": "generate_figures.py",
+    "outputs": {
+      "pdf": {
+        "path": "figures/fig1_architecture.pdf",
+        "sha256": "cf13acb335e6e7630ba5a3ce50afb36ccd394ce07c86e61715ba2e12d0d2d372"
+      },
+      "svg": {
+        "path": "figures/fig1_architecture.svg",
+        "sha256": "54013802c296ae66ad9442c85a9deaee8407f28ade84a598452d6ce882da4104"
+      },
+      "png": {
+        "path": "figures/fig1_architecture.png",
+        "sha256": "9e90c2a8b535906aa5d3e3efe5087cbf025962534fb7888de59503bf60d65301"
+      }
+    }
+  },
+  "fig2_speedup_landscape": {
+    "source_data": "data/verified_results.json",
+    "generator": "generate_figures.py",
+    "outputs": {
+      "pdf": {
+        "path": "figures/fig2_speedup_landscape.pdf",
+        "sha256": "cbd4c94445275cca486e7aed7d96fbc9635d9165e509c0a522487310ea0509c2"
+      },
+      "svg": {
+        "path": "figures/fig2_speedup_landscape.svg",
+        "sha256": "73a5734e079421b7bc0532bd46b7fe90f44e214ed485f90cb0018061f013c3e5"
+      },
+      "png": {
+        "path": "figures/fig2_speedup_landscape.png",
+        "sha256": "054218585a9852ee9323a8e0398017e73a62828ab45d017520350253d04ddac9"
+      }
+    }
+  },
+  "fig3_hardware_crossover_and_scaling": {
+    "source_data": "data/verified_results.json",
+    "generator": "generate_figures.py",
+    "outputs": {
+      "pdf": {
+        "path": "figures/fig3_hardware_crossover_and_scaling.pdf",
+        "sha256": "3558f71eaed06742919e54541eff984a361736597feb4b6251301569910a7816"
+      },
+      "svg": {
+        "path": "figures/fig3_hardware_crossover_and_scaling.svg",
+        "sha256": "1880ba58e5d5e4c637216e7f9bc457b9c0a01530cfe137f6f5e40ffccc6ea8be"
+      },
+      "png": {
+        "path": "figures/fig3_hardware_crossover_and_scaling.png",
+        "sha256": "b8f6c8d502c197dd6e46cb4d8dc14aa1323a1ca1fd9c21693ea3cb17290f3c79"
+      }
+    }
+  },
+  "fig4_correctness_and_coverage": {
+    "source_data": "data/verified_results.json",
+    "generator": "generate_figures.py",
+    "outputs": {
+      "pdf": {
+        "path": "figures/fig4_correctness_and_coverage.pdf",
+        "sha256": "78f9755b88ebd742fb892192c4c81ebef5c4cfad74733c0f3a3140263cc88a02"
+      },
+      "svg": {
+        "path": "figures/fig4_correctness_and_coverage.svg",
+        "sha256": "159217a4567727a1661e20c06429898ccde5fd7d74de608592a20a68208ddb11"
+      },
+      "png": {
+        "path": "figures/fig4_correctness_and_coverage.png",
+        "sha256": "c51992dd9f746bdee2038a4a3f7e4efeb6b3e0f335c430ee5a72bb36a04de9bd"
+      }
+    }
+  }
+}
