@@ -40,6 +40,10 @@ thread_local std::uint64_t g_new_calls = 0;
 
 }  // namespace
 
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+#endif
 void* operator new(std::size_t size) {
     if (g_track_new) {
         ++g_new_calls;
@@ -59,6 +63,9 @@ void operator delete(void* ptr) noexcept {
 void operator delete(void* ptr, std::size_t) noexcept {
     std::free(ptr);
 }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 #endif
 
 namespace {

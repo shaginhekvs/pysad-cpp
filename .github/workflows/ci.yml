@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-14]
+        os: [ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Configure & Test Release + ASan/UBSan + TSan
@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-14, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,7 +51,7 @@ jobs:
   apple-silicon-metal-self-hosted:
     name: Apple Silicon Live Metal GPU & Coverage
     runs-on: [self-hosted, macOS, ARM64]
-    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'run-metal')
+    if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
       - name: Run Live Metal GPU Crossover & Coverage

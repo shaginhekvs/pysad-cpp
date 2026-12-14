@@ -221,9 +221,6 @@ public:
 private:
 #if defined(__SIZEOF_INT128__)
     __extension__ using u128 = unsigned __int128;
-#else
-#error "Pcg64Rng requires 128-bit integer support"
-#endif
 
     static constexpr u128 make_u128(std::uint64_t hi, std::uint64_t lo) noexcept {
         return (static_cast<u128>(hi) << 64u) | static_cast<u128>(lo);
@@ -232,6 +229,61 @@ private:
     static constexpr u128 kMultiplier =
         (static_cast<u128>(2549297995355413924ULL) << 64u) |
         static_cast<u128>(4865540595714422341ULL);
+#else
+    struct u128 {
+        std::uint64_t hi = 0;
+        std::uint64_t lo = 0;
+
+        constexpr u128() noexcept = default;
+        constexpr u128(std::uint64_t v) noexcept : hi(0), lo(v) {}
+        constexpr u128(std::uint64_t h, std::uint64_t l) noexcept : hi(h), lo(l) {}
+
+        constexpr explicit operator std::uint64_t() const noexcept { return lo; }
+        constexpr explicit operator unsigned int() const noexcept { return static_cast<unsigned int>(lo); }
+
+        constexpr u128 operator|(const u128& o) const noexcept { return u128{hi | o.hi, lo | o.lo}; }
+        constexpr u128 operator+(const u128& o) const noexcept {
+            const std::uint64_t l = lo + o.lo;
+            const std::uint64_t carry = (l < lo) ? 1ULL : 0ULL;
+            return u128{hi + o.hi + carry, l};
+        }
+        constexpr u128& operator+=(const u128& o) noexcept {
+            *this = *this + o;
+            return *this;
+        }
+        constexpr u128 operator<<(unsigned int s) const noexcept {
+            if (s == 0u) return *this;
+            if (s >= 64u) return u128{lo << (s - 64u), 0ULL};
+            return u128{(hi << s) | (lo >> (64u - s)), lo << s};
+        }
+        constexpr u128 operator>>(unsigned int s) const noexcept {
+            if (s == 0u) return *this;
+            if (s >= 64u) return u128{0ULL, hi >> (s - 64u)};
+            return u128{hi >> s, (lo >> s) | (hi << (64u - s))};
+        }
+        constexpr u128 operator*(const u128& o) const noexcept {
+            const std::uint64_t a0 = lo & 0xFFFFFFFFULL;
+            const std::uint64_t a1 = lo >> 32u;
+            const std::uint64_t b0 = o.lo & 0xFFFFFFFFULL;
+            const std::uint64_t b1 = o.lo >> 32u;
+            const std::uint64_t p00 = a0 * b0;
+            const std::uint64_t p01 = a0 * b1;
+            const std::uint64_t p10 = a1 * b0;
+            const std::uint64_t p11 = a1 * b1;
+            const std::uint64_t mid = (p00 >> 32u) + (p01 & 0xFFFFFFFFULL) + (p10 & 0xFFFFFFFFULL);
+            const std::uint64_t res_lo = (p00 & 0xFFFFFFFFULL) | (mid << 32u);
+            const std::uint64_t carry = (mid >> 32u) + (p01 >> 32u) + (p10 >> 32u);
+            const std::uint64_t res_hi = p11 + carry + hi * o.lo + lo * o.hi;
+            return u128{res_hi, res_lo};
+        }
+    };
+
+    static constexpr u128 make_u128(std::uint64_t hi, std::uint64_t lo) noexcept {
+        return u128{hi, lo};
+    }
+
+    static constexpr u128 kMultiplier{2549297995355413924ULL, 4865540595714422341ULL};
+#endif
 
     static constexpr std::uint64_t splitmix64(std::uint64_t x) noexcept {
         x += 0x9E3779B97F4A7C15ULL;
