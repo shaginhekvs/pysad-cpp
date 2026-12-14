@@ -326,9 +326,42 @@ public:
 private:
 #if defined(__SIZEOF_INT128__)
     __extension__ using u128 = unsigned __int128;
-#else
-#error "RSHash requires 128-bit integer support for overflow-free mod M61 arithmetic"
 #endif
+
+    [[nodiscard]] static inline std::uint64_t mul_add_mod_m61(
+        std::uint64_t a,
+        std::uint64_t h,
+        std::uint64_t b) noexcept {
+#if defined(__SIZEOF_INT128__)
+        const u128 prod = static_cast<u128>(a) * static_cast<u128>(h) + static_cast<u128>(b);
+        return static_cast<std::uint64_t>(prod % static_cast<u128>(kPrimeM61));
+#else
+        // Exact 64x64->128-bit multiply + add modulo Mersenne prime M61 = 2^61 - 1.
+        const std::uint64_t a0 = a & 0xFFFFFFFFULL;
+        const std::uint64_t a1 = a >> 32u;
+        const std::uint64_t h0 = h & 0xFFFFFFFFULL;
+        const std::uint64_t h1 = h >> 32u;
+        const std::uint64_t p00 = a0 * h0;
+        const std::uint64_t p01 = a0 * h1;
+        const std::uint64_t p10 = a1 * h0;
+        const std::uint64_t p11 = a1 * h1;
+        const std::uint64_t mid = (p00 >> 32u) + (p01 & 0xFFFFFFFFULL) + (p10 & 0xFFFFFFFFULL);
+        std::uint64_t lo = (p00 & 0xFFFFFFFFULL) | (mid << 32u);
+        std::uint64_t hi = p11 + (mid >> 32u) + (p01 >> 32u) + (p10 >> 32u);
+        const std::uint64_t lo_sum = lo + b;
+        if (lo_sum < lo) {
+            ++hi;
+        }
+        lo = lo_sum;
+        // 2^61 == 1 (mod M61), so 2^64 == 8 (mod M61).
+        std::uint64_t s = (lo & kPrimeM61) + (lo >> 61u) + (hi << 3u);
+        s = (s & kPrimeM61) + (s >> 61u);
+        if (s >= kPrimeM61) {
+            s -= kPrimeM61;
+        }
+        return s;
+#endif
+    }
 
     static void validate_params(
         std::span<const double> feature_mins,
@@ -599,8 +632,7 @@ private:
     }
 
     [[nodiscard]] inline std::size_t slot_for_hash_unlocked(std::size_t w, std::uint64_t h) const noexcept {
-        const u128 prod = static_cast<u128>(hash_a_[w]) * static_cast<u128>(h) + static_cast<u128>(hash_b_[w]);
-        const std::uint64_t reduced = static_cast<std::uint64_t>(prod % static_cast<u128>(kPrimeM61));
+        const std::uint64_t reduced = mul_add_mod_m61(hash_a_[w], h, hash_b_[w]);
         return static_cast<std::size_t>(reduced % static_cast<std::uint64_t>(hash_range_));
     }
 

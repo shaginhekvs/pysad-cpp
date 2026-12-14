@@ -209,7 +209,10 @@ void test_loda() {
     EXPECT_EQ(m_loaded.score_partial(outlier), sc1);
 
     auto bad_blob = snap_before;
-    bad_blob.back() ^= 0x55u;
+    EXPECT_TRUE(!bad_blob.empty());
+    if (!bad_blob.empty()) {
+        bad_blob[bad_blob.size() - 1] ^= 0x55u;
+    }
     EXPECT_SAD_ERROR(m_loaded.load_snapshot(bad_blob), sad::SadError::SerializationCorrupt);
 
     // ReplayRng & set_projections_for_replay verification.

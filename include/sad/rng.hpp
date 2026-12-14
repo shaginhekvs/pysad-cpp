@@ -56,7 +56,7 @@ public:
     }
 
     [[nodiscard]] std::uint64_t next_u64() noexcept {
-        state_ = state_ * kMultiplier + inc_;
+        state_ = state_ * multiplier() + inc_;
         const std::uint64_t hi = static_cast<std::uint64_t>(state_ >> 64u);
         const std::uint64_t lo = static_cast<std::uint64_t>(state_);
         const std::uint64_t xorshifted = hi ^ lo;
@@ -226,9 +226,10 @@ private:
         return (static_cast<u128>(hi) << 64u) | static_cast<u128>(lo);
     }
 
-    static constexpr u128 kMultiplier =
-        (static_cast<u128>(2549297995355413924ULL) << 64u) |
-        static_cast<u128>(4865540595714422341ULL);
+    static constexpr u128 multiplier() noexcept {
+        return (static_cast<u128>(2549297995355413924ULL) << 64u) |
+               static_cast<u128>(4865540595714422341ULL);
+    }
 #else
     struct u128 {
         std::uint64_t hi = 0;
@@ -282,7 +283,9 @@ private:
         return u128{hi, lo};
     }
 
-    static constexpr u128 kMultiplier{2549297995355413924ULL, 4865540595714422341ULL};
+    static constexpr u128 multiplier() noexcept {
+        return u128{2549297995355413924ULL, 4865540595714422341ULL};
+    }
 #endif
 
     static constexpr std::uint64_t splitmix64(std::uint64_t x) noexcept {
